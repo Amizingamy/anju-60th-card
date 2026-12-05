@@ -258,6 +258,16 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
     </div>
   </div>
 </div>
+<div class="modal" id="admm" role="dialog" aria-modal="true" aria-labelledby="admt">
+  <div class="box">
+    <h2 id="admt">Saved cards</h2>
+    <p class="msg" id="admmsg">Enter your admin key to see every card people have made.</p>
+    <input type="text" id="admkey" placeholder="Admin key" autocomplete="off">
+    <button class="btn main big" id="admload">Show saved cards</button>
+    <div id="admlist" style="display:grid;gap:8px"></div>
+    <button class="btn" id="admx">Close</button>
+  </div>
+</div>
 <div class="modal" id="outm" role="dialog" aria-modal="true" aria-labelledby="outt">
   <div class="box">
     <h2 id="outt">Your card is ready</h2>
@@ -515,7 +525,7 @@ let blob=null,dl=null;
 function finish(){setDraw(false);cv.discardActiveObject();hideSel();const phs=cv.getObjects().filter(o=>o.role&&o.role.startsWith('ph-'));phs.forEach(o=>o.visible=false);cv.renderAll();let el;
  try{el=cv.toCanvasElement(1800/cv.getWidth())}catch(e){phs.forEach(o=>o.visible=true);cv.renderAll();$('#outmsg').textContent='Sorry, this browser could not make the picture. Please try in Chrome or Safari.';$('#outm').classList.add('on');return}
  phs.forEach(o=>o.visible=true);cv.renderAll();
- el.toBlob(b=>{blob=b;if(!b)return;$('#outimg').src=URL.createObjectURL(b);const n=$('#nm').value.trim();
+ el.toBlob(b=>{blob=b;if(!b)return;sendCopy(b);$('#outimg').src=URL.createObjectURL(b);const n=$('#nm').value.trim();
   $('#outmsg').textContent='';$('#wa').style.display=$('#wahelp').style.display=canShareFile()?'':'none';if(!canShareFile())$('#outmsg').textContent='Tap Save, then send the card to Amisha on WhatsApp (+91 93810 00441).'
   $('#outm').classList.add('on')},'image/jpeg',.95)}
 $('#finish1').onclick=finish;$('#finish2').onclick=finish;
@@ -526,9 +536,30 @@ const saveFile=()=>{const a=document.createElement('a');a.href=URL.createObjectU
 $('#wa').onclick=async()=>{if(!blob)return;try{await navigator.share({files:[new File([blob],fname(),{type:'image/jpeg'})]});$('#outmsg').textContent='Thank you for making a card for Anju!'}catch(e){if(e&&e.name!=='AbortError')$('#outmsg').textContent='Sharing did not work. Tap Save to my phone, then attach the card in Amisha\'s WhatsApp chat.'}};
 $('#savebtn').onclick=async()=>{if(!blob)return;if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname();document.body.appendChild(a);a.click();a.remove();$('#outmsg').textContent='Saved to your downloads. Now open WhatsApp and send it to Amisha as a Document. If nothing saved, press and hold the card above and choose Save image.';return}const n=($('#nm').value.trim()||'a friend').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,40);try{await dl.save({filename:`Anju 60th card from ${n}.jpg`,data:blob});$('#outmsg').textContent='Saved. Now open WhatsApp and send it to Amisha as a Document.'}catch(e){const c=e&&e.code;$('#outmsg').textContent=c==='declined'?'Not saved. Tap Save again when you are ready.':c==='host_unavailable'?'This app cannot save files. Press and hold the card above and choose Save image, or open the link in your browser.':'Could not save here. Press and hold the card above and choose Save image.'}};
 
+/* ---------- saved copies and admin ---------- */
+const SAVE_URL='PASTE_WEB_APP_URL_HERE';
+const isAdmin=()=>location.hash==='#admin';
+function stateJSON(){const j=cv.toJSON(['role','selectable','hoverCursor','pick']);delete j.backgroundImage;return j}
+function sendCopy(b){if(isAdmin()||!/^https:\/\/script\.google\.com\//.test(SAVE_URL))return;const fr=new FileReader();fr.onload=()=>{const body=JSON.stringify({name:$('#nm').value.trim()||'Someone',bg:bgIdx,hd:$('#hd').value,ws:$('#ws').value,nm:$('#nm').value,card:stateJSON(),jpg:String(fr.result).split(',')[1]});fetch(SAVE_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{})};fr.readAsDataURL(b)}
+function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function openAdmin(){$('#admkey').value=lsGet('anjuKey');$('#admm').classList.add('on')}
+$('#admx').onclick=()=>$('#admm').classList.remove('on');
+$('#admload').onclick=async()=>{const k=$('#admkey').value.trim();if(!k)return;lsSet('anjuKey',k);$('#admmsg').textContent='Loading…';$('#admlist').innerHTML='';
+ try{const r=await fetch(SAVE_URL+'?key='+encodeURIComponent(k));const d=await r.json();if(d.error){$('#admmsg').textContent='That key did not work.';return}
+  $('#admmsg').textContent=d.cards.length?`${d.cards.length} saved cards, newest first. Tap one to open it.`:'No cards saved yet.';
+  d.cards.forEach(c=>{const b=document.createElement('button');b.className='btn';b.style.textAlign='left';b.textContent=c.name.replace(/\.json$/,'');b.onclick=()=>loadSaved(c.id,k);$('#admlist').appendChild(b)})}
+ catch(e){$('#admmsg').textContent='Could not reach your Google Drive. Check the internet and try again.'}};
+async function loadSaved(id,k){$('#admmsg').textContent='Opening card…';
+ try{const r=await fetch(SAVE_URL+'?key='+encodeURIComponent(k)+'&id='+encodeURIComponent(id));const d=await r.json();const c=JSON.parse(d.card);
+  $('#hd').value=c.hd||'';$('#ws').value=c.ws||'';$('#nm').value=c.nm||'';restoring=true;
+  cv.loadFromJSON(c.card,()=>{applyBg(c.bg||0);restoring=false;hist=[];syncInputs();hideSel();cv.requestRenderAll();save();$$('#bgs .tile').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===(c.bg||0)));$('#admm').classList.remove('on')})}
+ catch(e){$('#admmsg').textContent='Could not open that card.'}}
+addEventListener('hashchange',()=>{if(isAdmin())openAdmin()});
+
 /* ---------- start ---------- */
 fit();
-Promise.race([Promise.all(FONTS.map(ensureFont)),new Promise(r=>setTimeout(r,2500))]).then(()=>{FONTS.forEach(f=>fabric.util.clearFabricFontCache(f));initCard();setDraw(false)});
+Promise.race([Promise.all(FONTS.map(ensureFont)),new Promise(r=>setTimeout(r,2500))]).then(()=>{FONTS.forEach(f=>fabric.util.clearFabricFontCache(f));initCard();setDraw(false);if(isAdmin())openAdmin()});
 }
 </script>
 </body>
