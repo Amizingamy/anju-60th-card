@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card for Anju's 60th</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@400;700&family=Pacifico&family=Sacramento&family=Caveat:wght@400;700&family=Shadows+Into+Light&family=Amatic+SC:wght@700&family=Playfair+Display:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Abril+Fatface&family=Special+Elite&family=Homemade+Apple&family=Nunito:wght@500;700;800&family=DM+Serif+Display&display=swap">
+<style>
+/* VOICE occasion: a warm scrapbook postcard for a 60th, big and easy for older hands
+   IDEA a craft table: a printed 6x4 postcard you decorate with stickers, washi tape and pens
+   PICTURE the live landscape postcard, always in view
+   COLOUR blush ground, deep plum ink and buttons, kraft and gold accents
+   TYPE DM Serif Display titles + Nunito 18px body; card fonts from Google Fonts
+   LAYOUT laptop: card left (sticky), tools right; phone: title, card, tool tabs, tools */
+:root{color-scheme:light dark;--bg:light-dark(#fbf0ee,#1d1219);--ink:light-dark(#3a1830,#f7e6ec);--soft:light-dark(#ffffff,#2a1a24);--line:light-dark(#e6c7cb,#4b3040);--acc:light-dark(#8a2c62,#f0a6c7);--accink:light-dark(#ffffff,#2a0f20);--mut:light-dark(#7a5a6c,#c9aebb);--tint:light-dark(#f6dfe2,#3a2431)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:20px max(4vw,16px) 6px;max-width:1400px;margin:0 auto;display:flex;gap:14px;align-items:center}
+.top img{flex:none;width:60px;height:60px;object-fit:contain}
+.top h1{font-size:clamp(30px,5vw,46px)}
+.top p{margin:6px 0 0;color:var(--mut);font-size:17px}
+</style>
+<header class="top">
+  <img src="s/bqw03.webp" alt="">
+  <div>
+    <h1>Make a card for Anju's 60th</h1>
+    <p>Tell us which flower, animal and colour Anju is, add a photo and your wishes, then decorate it. Save it and send it to Amisha on WhatsApp.</p>
+  </div>
+</header>
+
+<style>
+.wrap{max-width:1400px;margin:0 auto;padding:8px max(4vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:1000px){.wrap{grid-template-columns:minmax(0,1fr) 440px;align-items:start}.left{position:sticky;top:12px}}
+.left{display:grid;gap:10px;justify-items:center}
+#stage{width:100%;display:flex;justify-content:center}
+#stage .canvas-container{border-radius:6px;box-shadow:0 2px 0 var(--line),0 14px 30px -18px rgba(60,20,40,.45)}
+.loading{padding:80px 20px;text-align:center;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.btn{min-height:52px;padding:10px 18px;border-radius:14px;border:2px solid var(--line);background:var(--soft);font-weight:700;font-size:17px}
+.btn:hover{border-color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.main{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.btn.big{min-height:62px;font-size:20px;padding:12px 26px;width:100%}
+.btn.warn{border-color:#c2566b;color:#c2566b}
+#sel{display:none;padding:8px;border-radius:16px;background:var(--tint)}
+#sel.on{display:flex}
+#sel .btn{min-height:48px;padding:8px 14px;font-size:16px}
+.hint{font-size:15px;color:var(--mut);text-align:center;margin:0}
+</style>
+<main class="wrap">
+<section class="left" aria-label="Your card">
+  <div id="stage"><div class="loading" id="loading">Getting the card ready…</div><canvas id="c"></canvas></div>
+  <div id="sel" class="bar" aria-label="Selected item">
+    <button class="btn" data-a="smaller">Smaller</button>
+    <button class="btn" data-a="bigger">Bigger</button>
+    <button class="btn" data-a="copy">Copy</button>
+    <button class="btn" data-a="front">To front</button>
+    <button class="btn" data-a="back">To back</button>
+    <button class="btn warn" data-a="del">Delete</button>
+  </div>
+  <div class="bar">
+    <button class="btn" id="undo" disabled>Undo</button>
+    <button class="btn" id="reset">Start over</button>
+    <button class="btn main" id="finish1">I'm done, save my card</button>
+  </div>
+  <p class="hint">Tap anything on the card to move it, turn it or resize it with the round handles.</p>
+</section>
+
+<style>
+.panel{background:var(--soft);border:2px solid var(--line);border-radius:22px;overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;background:var(--tint)}
+.tab{min-height:56px;border:0;border-radius:14px;background:transparent;font-weight:800;font-size:16px;line-height:1.1;padding:4px}
+.tab[aria-selected=true]{background:var(--acc);color:var(--accink)}
+.pane{padding:18px clamp(14px,2.5vw,24px) 24px;display:none}
+.pane.on{display:block}
+.pane h2{font-size:28px;margin-bottom:6px}
+.pane h3{font-size:19px;margin:20px 0 8px}
+.pane p{margin:0 0 10px;color:var(--mut);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--soft);font-size:17px}
+.chip[aria-pressed=true]{border-color:var(--acc);background:var(--tint)}
+.fonts .chip{font-size:22px;line-height:1.1}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:46px;height:46px;border-radius:50%;border:3px solid var(--soft);box-shadow:0 0 0 2px var(--line)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}
+label.lab{display:block;font-weight:800;margin:18px 0 6px}
+input[type=text],textarea{width:100%;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+textarea{min-height:140px;resize:vertical}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.next{margin-top:22px}
+.q{border-top:2px dashed var(--line);padding-top:16px;margin-top:18px}
+.q:first-of-type{border-top:0;margin-top:4px;padding-top:0}
+.q h2{font-size:26px}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.opt{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:3px solid var(--line);border-radius:16px;background:var(--bg);padding:8px;min-height:88px}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--tint)}
+.opt .pic{width:64px;height:72px;display:grid;place-items:center}
+.opt .pic img,.opt .pic svg{max-width:64px;max-height:72px}
+.opt b{display:block;font-size:17px;line-height:1.2}
+.opt small{display:block;font-size:14px;line-height:1.3;color:var(--mut)}
+.chipc{width:56px;height:56px;border-radius:10px;border:2px solid rgba(0,0,0,.12)}
+.added{font-weight:800;color:var(--acc);min-height:1.5em;margin-top:8px;font-size:16px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.tile{border:3px solid transparent;border-radius:14px;padding:0;background:var(--tint);overflow:hidden}
+.tile[aria-pressed=true]{border-color:var(--acc)}
+.tile img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.tile span{display:block;font-size:14px;font-weight:700;padding:4px 2px 6px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.cats .chip{flex:none}
+.stk{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.stk button{aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:#f4ece6;padding:6px;display:grid;place-items:center}
+.stk img{max-width:100%;max-height:100%;object-fit:contain}
+.stk button.wtx{aspect-ratio:auto;min-height:64px;font-size:22px;grid-column:span 2}
+.pens{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.pen{min-height:84px;border-radius:14px;border:3px solid var(--line);background:var(--bg);font-weight:800;font-size:15px;display:grid;justify-items:center;gap:2px;padding:8px 4px}
+.pen svg{width:72px;height:34px}
+.pen[aria-pressed=true]{border-color:var(--acc);background:var(--tint)}
+.drawnote{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--tint);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:700}
+.steps{margin:10px 0 18px;padding-left:22px;font-size:17px}
+.steps li{margin:6px 0}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+</style>
+<section class="panel" aria-label="Tools">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="about" aria-selected="true">About Anju</button>
+    <button class="tab" role="tab" data-t="photo" aria-selected="false">Photo</button>
+    <button class="tab" role="tab" data-t="words" aria-selected="false">Wishes</button>
+    <button class="tab" role="tab" data-t="stickers" aria-selected="false">Stickers</button>
+    <button class="tab" role="tab" data-t="draw" aria-selected="false">Draw</button>
+    <button class="tab" role="tab" data-t="paper" aria-selected="false">Paper</button>
+    <button class="tab" role="tab" data-t="sign" aria-selected="false">Sign</button>
+    <button class="tab" role="tab" data-t="send" aria-selected="false">Send</button>
+  </div>
+
+  <div class="pane on" id="p-about">
+    <div class="q" id="q-flower"><h2>Which flower is Anju?</h2><p>Pick the one that feels most like her. It goes on the card with its meaning.</p><div class="opts" id="o-flower"></div><div class="added" id="a-flower"></div></div>
+    <div class="q" id="q-animal"><h2>Which animal is Anju?</h2><div class="opts" id="o-animal"></div><div class="added" id="a-animal"></div></div>
+    <div class="q" id="q-colour"><h2>Which colour is Anju?</h2><div class="opts" id="o-colour"></div><div class="added" id="a-colour"></div></div>
+    <button class="btn main big next" data-go="photo">Next: add a photo</button>
+  </div>
+
+  <div class="pane" id="p-photo">
+    <h2>Add a photo</h2>
+    <p>A photo of you with Anju, or a favourite memory. Pick a frame first, then choose your photo.</p>
+    <h3>Frame</h3>
+    <div class="chips" id="frames"></div>
+    <h3>Photo</h3>
+    <input type="file" id="file" accept="image/*">
+    <label class="btn main big" for="file" style="display:flex;align-items:center;justify-content:center">Choose a photo</label>
+    <p style="margin-top:10px">Changing the frame swaps it on your latest photo. Choose another photo to add a second one.</p>
+    <button class="btn main big next" data-go="words">Next: write your wishes</button>
+  </div>
+
+  <div class="pane" id="p-words">
+    <h2>Write your wishes</h2>
+    <label class="lab" for="hd">Heading</label>
+    <input type="text" id="hd" value="Happy 60th, Anju">
+    <div class="chips" id="hdp" style="margin-top:8px"></div>
+    <label class="lab" for="ws">Your wishes for Anju</label>
+    <textarea id="ws" placeholder="Write something lovely for Anju…"></textarea>
+    <label class="lab" for="nm">Your name</label>
+    <input type="text" id="nm" placeholder="e.g. Meena aunty" autocomplete="name">
+    <h3>Style the words</h3>
+    <p>Choose which words to change, or tap any words on the card.</p>
+    <div class="chips" id="tgt"></div>
+    <h3>Font</h3>
+    <div class="chips fonts" id="fonts"></div>
+    <h3>Colour</h3>
+    <div class="sw" id="tcol"></div>
+    <h3>Size</h3>
+    <input type="range" id="fsz" min="12" max="110" value="24" aria-label="Text size">
+    <button class="btn" id="addtxt" style="margin-top:12px">Add more words</button>
+    <button class="btn main big next" data-go="stickers">Next: decorate with stickers</button>
+  </div>
+
+  <div class="pane" id="p-stickers">
+    <h2>Stickers and washi tape</h2>
+    <p>Tap a sticker to put it on the card, then drag it where you like.</p>
+    <div class="cats" id="cats"></div>
+    <div class="stk" id="stk"></div>
+    <button class="btn main big next" data-go="draw">Next: draw and doodle</button>
+  </div>
+
+  <div class="pane" id="p-draw">
+    <div class="drawnote"><span id="dstat">Drawing is on. Draw on the card with your finger.</span><button class="btn" id="dmove">Move things instead</button></div>
+    <h2>Pens</h2>
+    <div class="pens" id="pens"></div>
+    <h3>Colour</h3>
+    <div class="sw" id="pcol"></div>
+    <h3>Pen size</h3>
+    <input type="range" id="psz" min="2" max="20" value="6" aria-label="Pen size">
+    <button class="btn main big next" data-go="sign">Next: sign it</button>
+  </div>
+
+  <div class="pane" id="p-paper">
+    <h2>Pick your paper</h2>
+    <p>Change the postcard background. Everything you've added stays.</p>
+    <div class="grid" id="bgs"></div>
+  </div>
+
+  <div class="pane" id="p-sign">
+    <h2>Sign it</h2>
+    <p>Write your signature with your finger. It goes at the bottom of the card, and you can move it.</p>
+    <button class="btn main big" id="opensig">Write my signature</button>
+    <button class="btn main big next" data-go="send">Next: save and send</button>
+  </div>
+
+  <div class="pane" id="p-send">
+    <h2>Save and send</h2>
+    <ol class="steps">
+      <li>Tap <b>Make my card</b> and save the picture.</li>
+      <li>Open WhatsApp and send it to Amisha, +91 93810 00441.</li>
+      <li>Send it as a <b>Document</b>, not a photo, so it stays sharp for printing.</li>
+    </ol>
+    <button class="btn main big" id="finish2">Make my card</button>
+    <p style="margin-top:10px">The card saves as a 6 × 4 inch picture, ready to print.</p>
+  </div>
+</section>
+</main>
+
+<style>
+.credit{max-width:1400px;margin:0 auto;padding:0 max(4vw,16px) 30px;font-size:14px;color:var(--mut);text-align:center}
+</style>
+<p class="credit">Stickers, washi tape and postcard designs are free printables shared by Pinterest artists, including The Gentle Palette and och monika. Used here for a private birthday card. Animal doodles drawn for this card.</p>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(30,10,24,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.on{display:flex}
+.box{background:var(--soft);border-radius:22px;padding:20px;width:min(680px,100%);max-height:100%;overflow:auto;display:grid;gap:12px}
+.box h2{font-size:28px}
+#sig{width:100%;aspect-ratio:3/1;background:#fff;border-radius:12px;border:2px dashed var(--line);touch-action:none}
+#outimg{width:100%;max-width:560px;margin:0 auto;display:block;border-radius:6px;box-shadow:0 10px 26px -14px rgba(0,0,0,.5)}
+.msg{font-size:16px;color:var(--mut);margin:0;text-align:center}
+</style>
+<div class="modal" id="sigm" role="dialog" aria-modal="true" aria-labelledby="sigt">
+  <div class="box">
+    <h2 id="sigt">Sign here</h2>
+    <canvas id="sig" width="900" height="300"></canvas>
+    <div class="sw" id="scol"></div>
+    <div class="bar">
+      <button class="btn" id="sigclr">Clear</button>
+      <button class="btn" id="sigx">Cancel</button>
+      <button class="btn main" id="sigok">Put it on the card</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="outm" role="dialog" aria-modal="true" aria-labelledby="outt">
+  <div class="box">
+    <h2 id="outt">Your card is ready</h2>
+    <img id="outimg" alt="Your finished card">
+    <p class="msg" id="outmsg"></p>
+    <button class="btn main big" id="savebtn">Save to my phone</button>
+    <button class="btn big" id="sharebtn" style="display:none">Share the picture</button>
+    <a class="btn big" id="wa" href="https://wa.me/919381000441" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:#25d366;color:#08311a;border-color:#25d366">Open WhatsApp to Amisha</a>
+    <p class="msg">In WhatsApp tap the paperclip, choose <b>Document</b> and pick the saved card. That keeps it print-sharp.</p>
+    <button class="btn" id="outx">Back to my card</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+<script>
+{
+const PATCH='<path d="M10 14 L30 8 L52 12 L76 7 L104 11 L113 30 L110 56 L115 82 L108 108 L84 113 L58 109 L34 114 L12 108 L7 84 L11 58 L6 34 Z" fill="#f1e8d8" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>';
+const K='stroke="#3a2a22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+const ANIMALS={
+elephant:`<path d="M44 52 C48 34 92 32 96 56 L96 88 L86 88 L86 76 L58 76 L58 88 L48 88 L48 72" fill="#c9ced9" ${K}/><circle cx="40" cy="56" r="18" fill="#c9ced9" ${K}/><path d="M28 64 C20 76 22 90 32 94 C36 95 38 92 36 90" fill="none" ${K}/><path d="M46 46 C60 42 64 62 52 70 C46 72 44 64 46 58" fill="#efbac6" ${K}/><circle cx="34" cy="52" r="2.4" fill="#3a2a22"/><path d="M96 60 C102 62 104 68 100 72" fill="none" ${K}/>`,
+peacock:`<g ${K}><path d="M60 92 C30 90 16 62 24 40 C40 46 52 60 60 92 Z" fill="#3f8f86"/><path d="M60 92 C90 90 104 62 96 40 C80 46 68 60 60 92 Z" fill="#3f8f86"/><path d="M60 92 C46 70 48 40 60 26 C72 40 74 70 60 92 Z" fill="#4aa59a"/></g><g fill="#2f5aa8" stroke="#e6b84a" stroke-width="2"><circle cx="34" cy="52" r="5"/><circle cx="86" cy="52" r="5"/><circle cx="60" cy="40" r="5"/><circle cx="44" cy="70" r="4"/><circle cx="76" cy="70" r="4"/></g><path d="M60 98 C52 98 50 86 54 78 C56 70 54 64 58 58 C62 54 66 58 64 64 C62 72 66 80 66 88 C66 94 64 98 60 98 Z" fill="#2f5aa8" ${K}/><path d="M60 58 L56 48 M60 58 L60 46 M60 58 L64 48" ${K}/><path d="M63 62 L69 63 L63 65" fill="#e6b84a" ${K}/><circle cx="61" cy="61" r="1.6" fill="#fff"/>`,
+owl:`<path d="M34 36 L40 24 L48 32 C56 29 64 29 72 32 L80 24 L86 36 C94 50 92 84 60 96 C28 84 26 50 34 36 Z" fill="#b98a5e" ${K}/><path d="M46 70 C50 84 70 84 74 70" fill="#e9d2b0" ${K}/><circle cx="48" cy="50" r="10" fill="#fff" ${K}/><circle cx="72" cy="50" r="10" fill="#fff" ${K}/><circle cx="48" cy="51" r="4" fill="#3a2a22"/><circle cx="72" cy="51" r="4" fill="#3a2a22"/><path d="M57 60 L60 66 L63 60 Z" fill="#e6a23c" ${K}/><path d="M24 100 L96 100" ${K}/><path d="M50 96 L48 100 M54 96 L54 100 M66 96 L66 100 M70 96 L72 100" ${K}/>`,
+swan:`<path d="M24 78 C30 98 86 100 98 76 C88 80 76 78 66 70 C60 66 54 70 48 72 C40 74 30 74 24 78 Z" fill="#ffffff" ${K}/><path d="M66 70 C56 58 62 44 70 38 C76 32 74 24 66 24 C60 24 56 28 58 34" fill="none" ${K} stroke-width="7"/><path d="M66 70 C56 58 62 44 70 38 C76 32 74 24 66 24 C60 24 56 28 58 34" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/><path d="M58 32 L50 36 L57 37" fill="#e8823c" ${K}/><circle cx="63" cy="29" r="1.8" fill="#3a2a22"/><path d="M40 82 C50 78 62 80 70 84" fill="none" ${K}/><path d="M16 100 C26 96 34 104 44 100 S62 96 72 100 S90 104 104 100" fill="none" stroke="#6fa3c7" stroke-width="3" stroke-linecap="round"/>`,
+lioness:`<path d="M36 44 L34 18 L54 30 Z M84 44 L86 18 L66 30 Z" fill="#d9a75a" ${K}/><path d="M39 36 L38 25 L47 31 Z M81 36 L82 25 L73 31 Z" fill="#7a4a3a"/><path d="M60 26 C82 26 90 44 88 62 C86 82 74 96 60 96 C46 96 34 82 32 62 C30 44 38 26 60 26 Z" fill="#e7bd72" ${K}/><path d="M48 70 C48 82 72 82 72 70 C72 62 48 62 48 70 Z" fill="#f6e1b8" ${K}/><path d="M55 66 L65 66 L60 72 Z" fill="#7a4a3a" ${K}/><path d="M60 72 L60 76 M60 76 C56 80 52 78 52 76 M60 76 C64 80 68 78 68 76" fill="none" ${K}/><path d="M44 50 C46 47 50 47 52 50 M68 50 C70 47 74 47 76 50" fill="none" ${K}/><circle cx="44" cy="74" r="1.3" fill="#3a2a22"/><circle cx="76" cy="74" r="1.3" fill="#3a2a22"/>`,
+cat:`<path d="M84 96 C100 92 104 74 94 66" fill="none" ${K} stroke-width="5"/><path d="M84 96 C100 92 104 74 94 66" fill="none" stroke="#9aa0ac" stroke-width="2" stroke-linecap="round"/><path d="M40 96 C34 74 40 58 48 52 L72 52 C80 58 86 74 80 96 Z" fill="#9aa0ac" ${K}/><path d="M40 30 L44 16 L54 26 C58 25 62 25 66 26 L76 16 L80 30 C86 40 82 54 60 56 C38 54 34 40 40 30 Z" fill="#9aa0ac" ${K}/><path d="M50 40 C52 38 54 38 56 40 M64 40 C66 38 68 38 70 40" fill="none" ${K}/><path d="M58 45 L62 45 L60 48 Z" fill="#e89aa8" ${K}/><path d="M40 46 L30 44 M40 49 L31 51 M80 46 L90 44 M80 49 L89 51" ${K} stroke-width="2"/><path d="M52 96 L52 84 M68 96 L68 84" ${K}/>`,
+dolphin:`<path d="M18 72 C26 44 62 30 90 42 C98 46 104 50 106 56 L96 56 C92 70 78 82 60 82 C46 82 36 78 30 74 L22 86 L20 72 Z" fill="#7fb2d6" ${K}/><path d="M60 40 L66 28 L72 42" fill="#7fb2d6" ${K}/><path d="M40 78 C48 84 62 86 74 80" fill="none" stroke="#dbeaf5" stroke-width="4" stroke-linecap="round"/><circle cx="88" cy="50" r="2.2" fill="#3a2a22"/><path d="M60 72 L54 84 L66 78" fill="#7fb2d6" ${K}/><path d="M14 100 C24 94 32 104 42 98 S60 94 70 100 S88 104 100 98" fill="none" stroke="#6fa3c7" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="34" r="3" fill="#a9d0ea"/><circle cx="22" cy="44" r="2" fill="#a9d0ea"/>`,
+bee:`<path d="M26 34 C30 26 40 30 38 38" fill="none" stroke="#3a2a22" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/><path d="M14 52 C18 44 26 44 28 48" fill="none" stroke="#3a2a22" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/><ellipse cx="52" cy="40" rx="14" ry="20" transform="rotate(-25 52 40)" fill="#dceef7" ${K}/><ellipse cx="74" cy="38" rx="14" ry="20" transform="rotate(25 74 38)" fill="#dceef7" ${K}/><ellipse cx="64" cy="70" rx="30" ry="22" fill="#f2c94c" ${K}/><path d="M54 50 C50 62 50 78 54 90 M70 49 C66 62 66 80 70 91" fill="none" stroke="#3a2a22" stroke-width="7"/><path d="M94 70 L102 70" ${K}/><circle cx="40" cy="64" r="2.4" fill="#3a2a22"/><path d="M38 74 C40 76 43 76 44 74" fill="none" ${K} stroke-width="2"/><path d="M38 52 C34 44 30 42 26 44 M44 50 C44 42 42 38 38 36" fill="none" ${K} stroke-width="2"/>`,
+deer:`<path d="M44 34 C40 22 30 18 26 22 C26 30 34 36 44 40 M76 34 C80 22 90 18 94 22 C94 30 86 36 76 40" fill="#c58a5c" ${K}/><path d="M60 30 C78 30 82 46 80 60 C78 76 70 92 60 96 C50 92 42 76 40 60 C38 46 42 30 60 30 Z" fill="#d39a69" ${K}/><path d="M50 80 C52 92 68 92 70 80" fill="#f3dcc3" ${K}/><ellipse cx="60" cy="84" rx="5" ry="3.5" fill="#3a2a22"/><circle cx="50" cy="58" r="3" fill="#3a2a22"/><circle cx="70" cy="58" r="3" fill="#3a2a22"/><circle cx="51" cy="57" r="1" fill="#fff"/><circle cx="71" cy="57" r="1" fill="#fff"/><g fill="#f3dcc3"><circle cx="54" cy="42" r="2.2"/><circle cx="64" cy="40" r="2"/><circle cx="60" cy="48" r="1.8"/></g><path d="M46 30 L40 14 M42 20 L34 16 M74 30 L80 14 M78 20 L86 16" ${K}/>`
+};
+
+const MAN={"Bouquets":[["bqw00",0.72],["bqw01",0.69],["bqw02",0.72],["bqw03",0.7],["bqw04",0.73],["bqw05",0.72],["bqd00",0.61],["bqd01",0.74],["bqd02",0.53],["bqd03",0.69],["bqd04",0.67],["bqd05",0.62],["bqd06",0.69],["bqd07",0.58],["bqd08",0.81],["bqd09",0.7],["bqd10",0.71],["bqd11",0.67],["bqd12",0.75],["bqd13",0.68],["bqd14",0.75],["bqd15",0.75],["bqg00",0.84],["bqg03",0.79],["bqg04",0.68],["bqg06",0.87],["bqg08",0.83],["bqg09",0.94],["bqg10",0.73],["bqg11",0.74],["bqg12",0.96],["bqg13",0.82],["bqg14",0.62],["bqg15",0.58],["bqg16",0.85],["bqg21",0.75],["bqg23",1.02],["bqg24",0.68],["bqg25",0.65]],"Flowers":[["flb00",0.63],["flb01",0.53],["flb03",0.77],["flb05",0.63],["flb06",0.76],["flb08",0.59],["flb09",0.65],["flb11",0.62],["flb12",1.0],["bow00",0.89],["bow01",1.09],["bow02",0.33],["bow03",1.02],["bow04",0.91],["bow06",1.02],["bow07",1.03],["bow08",0.98],["lil00",1.0],["lil01",1.08],["lil03",0.93],["lil04",0.93],["lil05",1.05],["lil06",0.92],["lil07",1.05],["lil09",1.01],["lil10",1.04],["col05",0.64],["col19",0.53],["mon02",0.62],["mon05",0.85],["mon13",0.58],["gdn15",0.71],["gdn13",0.8]],"Pressed":[["prs00",0.84],["prs01",0.7],["prs02",0.49],["prs03",0.84],["prs04",0.38],["prs05",1.12],["prs06",0.61],["prs07",0.44],["prs08",0.78],["prs09",0.99],["prs10",1.17],["prs11",0.9],["prs12",0.52],["prs13",0.88],["prs14",0.65],["prs15",0.92]],"Birthday":[["col00",1.03],["fav00",1.31],["fav08",1.15],["fav06",0.57],["fav09",0.82],["fav02",1.01],["glm00",1.0],["glm04",2.05],["glm05",0.64],["glm16",0.95],["glm19",0.77],["glm20",1.27],["hbc00",1.0],["hbc01",0.87],["hbc03",0.94],["hbc04",0.51],["hbc05",0.71],["hbc06",0.5],["hbc07",1.18],["hbc14",1.82],["hbc15",0.76],["hbc21",0.5],["hbc22",2.29],["pnk00",2.37],["pnk01",0.65],["pnk02",1.35],["pnk04",0.93],["pnk06",1.09],["pnk07",1.05],["pnk09",0.89],["pnk10",1.49],["pnk11",1.06],["pnk12",0.89],["pnk13",1.65],["pnk14",2.49],["glm02",1.21],["glm18",1.3],["hbc16",1.11],["glm09",2.82],["glm11",0.48],["glm13",0.42],["glm21",0.71],["glm22",0.73],["glm03",1.01],["glm08",1.03],["hbc17",0.99],["hbc18",0.97]],"Cosy":[["mon00",0.88],["mon01",0.75],["mon03",1.18],["mon05",0.85],["mon06",0.84],["mon07",1.3],["mon09",0.83],["mon10",1.25],["mon11",1.15],["mon12",0.86],["mon14",0.85],["mon15",1.12],["mon16",1.25],["mon17",0.39],["mon19",1.23],["mon20",1.1],["mon21",1.12]],"Notes":[["col03",1.68],["col04",1.0],["col06",2.09],["col07",0.93],["col08",1.79],["col09",1.55],["col10",0.89],["col11",0.94],["col14",1.32],["col15",0.71],["col17",1.39],["col20",0.93],["col23",1.16],["glm07",1.43],["glm10",1.51],["glm15",2.3],["col12",0.76],["col16",0.99],["col18",0.99],["col22",1.25],["col02",1.61],["pch02",1.09],["pch00",1.3]],"Doodles":[["red00",0.85],["red02",0.8],["red03",1.35],["red04",1.01],["red05",1.19],["red07",0.47],["red08",1.36],["red09",0.84],["red10",0.89],["red13",1.44],["red14",0.91],["red15",0.54],["red18",0.48],["red19",0.89],["red21",0.8],["red25",0.8],["ink00",0.5],["ink01",0.93],["ink02",1.03],["ink03",0.88],["ink04",0.59],["ink05",1.36],["ink06",0.8],["ink07",0.69],["ink08",0.82],["ink09",1.12],["ink10",0.45],["ink11",0.89],["ink12",0.86],["ink16",1.24],["ink17",1.04],["flb02",1.03],["flb04",0.93],["flb07",1.55],["flb13",0.71]],"Stamps":[["stp00",1.0],["stp01",0.69],["stp02",1.0],["stp03",0.78],["stp04",1.0],["stp05",0.67],["stp06",1.34],["stp07",1.0],["stp08",0.69],["stp09",0.81],["stp10",0.69],["stp11",1.0],["stp12",1.4],["stp14",0.87],["stp15",0.7],["stp16",0.75],["col01",0.72],["hbc02",0.78],["pnk08",0.97],["flb10",1.0]],"Washi":[["wcr00",2.88],["wcr01",2.88],["wcr02",3.62],["wcr03",2.9],["wcr04",4.32],["wcr05",4.29],["wcr06",3.4],["wcr07",4.02],["wcr15",1.96],["wcr16",2.74],["wcr17",4.89],["wcr19",2.89],["wcr21",3.2],["wcr23",3.23],["wor02",4.86],["wor06",2.89],["wor15",1.92],["wwh00",4.37],["wwh01",2.84],["wwh03",4.33],["wwh05",4.29],["wwh09",3.66],["wwh10",3.16],["wwh12",3.19],["wwh18",2.99]]};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const W=900,H=600;
+let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const f1=n=>(+n).toFixed(1);
+const X='xmlns="http://www.w3.org/2000/svg"';
+const SRC=id=>'s/'+id+'.webp';
+
+/* ---------- the questions ---------- */
+const FLOWERS=[['Rose','Love, grace and a warm heart','flb03'],['Lily','Elegance, purity and quiet strength','lil00'],['Sunflower','Sunshine, loyalty and joy wherever she goes','flb06'],['Tulip','Cheerful, caring and full of love','flb11'],['Lavender','Calm, devotion and a soothing presence','flb08'],['Daisy','A joyful heart that stays forever young','flb00'],['Hydrangea','Gratitude and a heart full of feeling','flb12'],['Lily of the valley','Sweetness, humility and happiness','flb05'],['Forget-me-not','True love and memories that last','flb01'],['Cosmos','Harmony, peace and a gentle spirit','flb09']];
+const ANIMS=[['Elephant','Wise, strong and never forgets the people she loves','elephant'],['Peacock','Graceful, beautiful and full of colour','peacock'],['Owl','Wise, the one everyone turns to for advice','owl'],['Butterfly','Joyful, light-hearted and always growing','img:flb02'],['Swan','Elegant, calm and loyal for life','swan'],['Lioness','Brave and fiercely protective of her family','lioness'],['Cat','Independent, graceful and a little mysterious','cat'],['Dolphin','Playful, kind and friends with everyone','dolphin'],['Bee','Hard-working, busy and so sweet','bee'],['Deer','Gentle, kind and graceful','deer']];
+const COLS=[['Red','#c0392b','Passion, energy and a big heart'],['Pink','#e98aa3','Love, kindness and tenderness'],['Purple','#7b4f9d','Grace, wisdom and a touch of royalty'],['Yellow','#f2c94c','Sunshine, warmth and optimism'],['Green','#5f8f5a','Growth, nature and harmony'],['Blue','#4f7cb3','Calm, trust and loyalty'],['Orange','#ec8a3c','Enthusiasm, creativity and fun'],['White','#f8f5ef','Peace and a pure, kind heart'],['Gold','#c9a24a','Precious, wise and radiant'],['Maroon','#7b2335','Depth, strength and elegance']];
+const animalSvg=k=>`<svg ${X} viewBox="0 0 120 120">${PATCH}${ANIMALS[k]}</svg>`;
+
+/* ---------- backgrounds ---------- */
+const bgWrap=i=>`<svg ${X} width="1800" height="1200" viewBox="0 0 900 600">${i}</svg>`;
+const spk=(x,y,r,c)=>`<path d="M${x} ${y-r}Q${f1(x+r*.15)} ${f1(y-r*.15)} ${x+r} ${y}Q${f1(x+r*.15)} ${f1(y+r*.15)} ${x} ${y+r}Q${f1(x-r*.15)} ${f1(y+r*.15)} ${x-r} ${y}Q${f1(x-r*.15)} ${f1(y-r*.15)} ${x} ${y-r}Z" fill="${c}"/>`;
+const heart=(x,y,s,c)=>`<path d="M${x} ${y}c-3-6-12-4-10 3 1 4 6 7 10 10 4-3 9-6 10-10 2-7-7-9-10-3z" fill="none" stroke="${c}" stroke-width="1.6" transform="translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})"/>`;
+const BGS=[
+ {n:'Love letter',ink:'#7b2335',ink2:'#4a1f2a',svg(){let s='<rect width="900" height="600" fill="#fdfbf7"/><path d="M570 80V530" stroke="#7b2335" stroke-width="2"/>';for(let y=150;y<=400;y+=49)s+=`<path d="M600 ${y}H870" stroke="#7b2335" stroke-width="1.6" stroke-dasharray="1.5 4" stroke-linecap="round"/>`;return s}},
+ {n:'Airmail',ink:'#2d3a6b',ink2:'#2b2420',svg(){let s='<rect width="900" height="600" fill="#b9333a"/>';for(let i=-40;i<1000;i+=44)s+=`<path d="M${i} 0l-30 600" stroke="#2f4a9a" stroke-width="16"/><path d="M${i+22} 0l-30 600" stroke="#fff" stroke-width="10"/>`;s+='<rect x="16" y="16" width="868" height="568" fill="#efdcc0"/>';for(let i=0;i<70;i++)s+=`<ellipse cx="${f1(rnd()*900)}" cy="${f1(rnd()*600)}" rx="${f1(4+rnd()*26)}" ry="${f1(2+rnd()*10)}" fill="#e2c9a6" opacity="${f1(.3+rnd()*.4)}"/>`;return s+'<rect x="792" y="30" width="66" height="78" fill="none" stroke="#5a4636" stroke-width="2" stroke-dasharray="2 5"/><circle cx="740" cy="68" r="30" fill="none" stroke="#5a4636" stroke-width="2"/><circle cx="740" cy="68" r="23" fill="none" stroke="#5a4636" stroke-width="1.2"/><path d="M766 58c8-5 16 5 24 0M766 70c8-5 16 5 24 0M766 82c8-5 16 5 24 0" fill="none" stroke="#5a4636" stroke-width="1.5"/><path d="M570 150V530" stroke="#3a2a22" stroke-width="2"/>'}},
+ {n:'Plum lily',ink:'#55234f',ink2:'#3e1a3a',svg(){return '<rect width="900" height="600" fill="#55234f"/><rect x="26" y="26" width="848" height="548" fill="#fbecd5"/><rect x="40" y="40" width="820" height="520" fill="none" stroke="#55234f" stroke-opacity=".35" stroke-width="1.2"/><rect x="782" y="52" width="62" height="78" fill="none" stroke="#55234f" stroke-width="3" stroke-dasharray="3 3"/>'}},
+ {n:'Journal grid',ink:'#5b2a4a',ink2:'#3a1830',svg(){let s='<rect width="900" height="600" fill="#f8f3ea"/>';for(let x=0;x<=900;x+=20)s+=`<path d="M${x} 0V600" stroke="#e2d9ca" stroke-width="1"/>`;for(let y=0;y<=600;y+=20)s+=`<path d="M0 ${y}H900" stroke="#e2d9ca" stroke-width="1"/>`;return s}},
+ {n:'Dark kraft',ink:'#f3e6cc',ink2:'#fbf3e6',svg(){let s='<rect width="900" height="600" fill="#3b302b"/>';for(let i=0;i<22;i++){const x=f1(rnd()*900),y=f1(rnd()*600);s+=i%2?spk(+x,+y,f1(5+rnd()*5),'#d9c7a6'):heart(+x,+y,.9,'#d9c7a6')}return s}},
+ {n:'Blush',ink:'#6b2350',ink2:'#3a1830',svg(){return '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fcefec"/><stop offset="1" stop-color="#f3cfd0"/></linearGradient></defs><rect width="900" height="600" fill="url(#g)"/><rect x="18" y="18" width="864" height="564" rx="14" fill="none" stroke="#c9a24a" stroke-width="1.5"/><rect x="27" y="27" width="846" height="546" rx="10" fill="none" stroke="#c9a24a" stroke-width="1.2" stroke-dasharray="1 7" stroke-linecap="round"/>'}},
+ {n:'Sage linen',ink:'#3f5338',ink2:'#2f3b2a',svg(){let s='<rect width="900" height="600" fill="#d9e2cc"/>';for(let y=0;y<600;y+=5)s+=`<path d="M0 ${y}h900" stroke="#fff" stroke-opacity=".2"/>`;let p='';const pt=(x,y)=>p+=`${f1(x+rnd()*3-1.5)},${f1(y+rnd()*3-1.5)} `;for(let x=28;x<=872;x+=8)pt(x,28);for(let y=28;y<=572;y+=8)pt(872,y);for(let x=872;x>=28;x-=8)pt(x,572);for(let y=572;y>=28;y-=8)pt(28,y);return s+`<polygon points="${p}" fill="#fbfaf4"/>`}},
+ {n:'Butter gingham',ink:'#7a2e4f',ink2:'#4a2032',svg(){let s='<rect width="900" height="600" fill="#f8e7a8"/>';for(let x=0;x<900;x+=40)s+=`<rect x="${x}" y="0" width="20" height="600" fill="#fff" opacity=".42"/>`;for(let y=0;y<600;y+=40)s+=`<rect x="0" y="${y}" width="900" height="20" fill="#fff" opacity=".42"/>`;return s+'<rect x="34" y="34" width="832" height="532" rx="20" fill="#fffdf6" opacity=".92"/>'}}
+];
+
+/* ---------- other data ---------- */
+const CATN={Bouquets:'Bouquets',Flowers:'Flowers',Pressed:'Pressed flowers',Birthday:'Birthday',Cosy:'Cakes & gifts',Notes:'Notes & love',Doodles:'Doodles',Stamps:'Stamps',Washi:'Washi tape',Words:'Word stickers'};
+const WSTK=[['Sixty & fabulous','Abril Fatface','#c2566b',36],['Happy birthday!','Pacifico','#6b2350',34],['Cheers to 60','Great Vibes','#b8862b',48],['Love you lots','Caveat','#c2566b',40],['Blessings always','Cormorant Garamond','#5f7d55',34],['Best wishes','Sacramento','#6b2350',48],['60','Abril Fatface','#c9a24a',100],['xoxo','Amatic SC','#c2566b',54],['Happy 60th!','Special Elite','#3a2a22',34],['Forever young','Homemade Apple','#7b2335',26]];
+const FONTS=['Great Vibes','Dancing Script','Pacifico','Sacramento','Caveat','Shadows Into Light','Homemade Apple','Amatic SC','Special Elite','Playfair Display','Cormorant Garamond','Abril Fatface'];
+const TCOL=['#3a1830','#7b2335','#c2566b','#e8909f','#b8862b','#5f7d55','#2d3a6b','#55234f','#ffffff','#f3e6cc'];
+const PCOL=['#ff6fa5','#f2a7b5','#c2566b','#7b2335','#e9b949','#c9a24a','#7fe3ff','#5f7d55','#b9a2dc','#ffffff','#2b1d26','#ff9a5c'];
+const PENS=[['glow','Glow pen'],['ink','Fine pen'],['marker','Highlighter'],['glitter','Glitter spray'],['dots','Dotty pen'],['flower','Flower pen'],['heart','Heart pen'],['sparkle','Sparkle pen'],['vine','Leafy vine']];
+const HDP=['Happy 60th, Anju','Happy Birthday, Anju','Sixty & fabulous','Cheers to 60 years'];
+const FRAMES=[['polaroid','Polaroid with tape'],['circle','Circle'],['arch','Arch'],['soft','Soft corners']];
+const flw=(x,y,r,c)=>{let s='';for(let i=0;i<5;i++){const t=i/5*6.283;s+=`<circle cx="${f1(x+Math.cos(t)*r)}" cy="${f1(y+Math.sin(t)*r)}" r="${f1(r)}" fill="${c}"/>`}return s+`<circle cx="${x}" cy="${y}" r="${f1(r*.75)}" fill="#f6d36b"/>`};
+const wave='M4 22C16 6 26 6 36 18S56 30 68 12';
+const penIcon={glow:`<path d="${wave}" stroke="#ff6fa5" stroke-width="9" opacity=".35" fill="none" stroke-linecap="round"/><path d="${wave}" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,ink:`<path d="${wave}" stroke="#3a1830" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,marker:`<path d="${wave}" stroke="#e9b949" stroke-width="10" opacity=".5" fill="none" stroke-linecap="round"/>`,glitter:Array.from({length:40},(_,i)=>`<circle cx="${f1(6+(i*13.7)%62)}" cy="${f1(8+(i*7.3)%20)}" r="1.2" fill="#c9a24a"/>`).join(''),dots:[8,20,32,44,56,66].map((x,i)=>`<circle cx="${x}" cy="${i%2?14:20}" r="4" fill="#b9a2dc"/>`).join(''),flower:flw(18,17,5,'#f2a7b5')+flw(52,17,5,'#cdbde6'),heart:'<path d="M20 12c-3-6-12-4-10 3 1 4 6 7 10 10 4-3 9-6 10-10 2-7-7-9-10-3zM52 12c-3-6-12-4-10 3 1 4 6 7 10 10 4-3 9-6 10-10 2-7-7-9-10-3z" fill="#c2566b"/>',sparkle:spk(18,17,11,'#e9b949')+spk(50,17,8,'#e9b949'),vine:'<path d="M4 24C24 10 44 26 68 10" stroke="#7d9a6e" stroke-width="1.5" fill="none"/><ellipse cx="20" cy="12" rx="4" ry="8" fill="#9fb58f" transform="rotate(50 20 12)"/><ellipse cx="38" cy="24" rx="4" ry="8" fill="#86a07a" transform="rotate(-50 38 24)"/><ellipse cx="56" cy="10" rx="4" ry="8" fill="#9fb58f" transform="rotate(50 56 10)"/>'};
+
+/* ---------- canvas ---------- */
+fabric.Object.prototype.set({transparentCorners:false,cornerColor:'#ffffff',cornerStrokeColor:'#8a2c62',borderColor:'#8a2c62',cornerSize:20,touchCornerSize:44,cornerStyle:'circle',padding:5,borderScaleFactor:2});
+const cv=new fabric.Canvas('c',{preserveObjectStacking:true,backgroundColor:'#ffffff'});
+$('#loading').remove();
+const stage=$('#stage');
+function fit(){const maxH=innerWidth<1000?innerHeight*.5:innerHeight-140;let w=Math.max(300,Math.min(stage.clientWidth,960,maxH*1.5));w=Math.floor(w/6)*6;cv.setDimensions({width:w,height:w*2/3});cv.setZoom(w/W);cv.requestRenderAll()}
+const ro=new ResizeObserver(fit);ro.observe(stage);addEventListener('resize',fit);
+
+const byRole=r=>cv.getObjects().find(o=>o.role===r);
+const ensureFont=f=>document.fonts.load(`40px "${f}"`).catch(()=>{});
+const loadImg=url=>new Promise(res=>fabric.Image.fromURL(url,img=>res(img)));
+const loadSvg=str=>new Promise(res=>fabric.loadSVGFromString(str,(o,op)=>res(fabric.util.groupSVGElements(o,op))));
+let bgIdx=0;const bgCache={};
+function applyBg(i,cb){bgIdx=i;const done=img=>{cv.setBackgroundImage(img,()=>{cv.requestRenderAll();cb&&cb()},{scaleX:W/1800,scaleY:H/1200,originX:'left',originY:'top'})};if(bgCache[i])return done(bgCache[i]);fabric.Image.fromURL('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(bgWrap(BGS[i].svg())),img=>{bgCache[i]=img;done(img)})}
+
+const DEF={heading:()=>new fabric.Textbox($('#hd').value||'Happy 60th, Anju',{left:290,top:14,originX:'center',width:520,textAlign:'center',fontFamily:'Great Vibes',fontSize:58,fill:BGS[bgIdx].ink}),
+ wish:()=>new fabric.Textbox($('#ws').value||'Write your wishes for Anju here…',{left:735,top:122,originX:'center',width:280,textAlign:'left',fontFamily:'Caveat',fontSize:26,lineHeight:1.88,fill:BGS[bgIdx].ink2}),
+ from:()=>new fabric.Textbox(fromText(),{left:870,top:448,originX:'right',width:280,textAlign:'right',fontFamily:'Dancing Script',fontSize:26,fill:BGS[bgIdx].ink})};
+function fromText(){const n=$('#nm').value.trim();return n?`With love,\n${n}`:'With love,'}
+function makeRole(r){const o=DEF[r]();o.role=r;cv.add(o);return o}
+function setRoleText(r,v){const o=byRole(r)||makeRole(r);o.set('text',v);cv.requestRenderAll();save()}
+const SPOT={flower:{left:112,top:214,label:"Anju's flower"},animal:{left:112,top:452,label:"Anju's animal"},colour:{left:345,top:492,label:"Anju's colour"},photo:{left:340,top:268}};
+function placeholder(kind,w,h,label){const g=new fabric.Group([new fabric.Rect({width:w,height:h,rx:10,ry:10,fill:'rgba(255,255,255,.55)',stroke:'#b07a95',strokeWidth:2,strokeDashArray:[8,7]}),new fabric.Text(label,{fontFamily:'Nunito',fontSize:17,fill:'#8a2c62',originX:'center',originY:'center',left:w/2,top:h/2,textAlign:'center'})],{left:SPOT[kind].left,top:SPOT[kind].top,originX:'center',originY:'center',selectable:false,hoverCursor:'pointer',angle:kind==='photo'?-2:0});g.role='ph-'+kind;cv.add(g);cv.sendToBack(g);return g}
+
+/* ---------- history ---------- */
+let hist=[],restoring=false,stamping=false,tmr;
+function save(){if(restoring||stamping)return;clearTimeout(tmr);tmr=setTimeout(()=>{const j=cv.toJSON(['role','selectable','hoverCursor','pick']);delete j.backgroundImage;const s=JSON.stringify(j);if(hist[hist.length-1]!==s){hist.push(s);if(hist.length>30)hist.shift()}$('#undo').disabled=hist.length<2},250)}
+function syncInputs(){const h=byRole('heading'),w=byRole('wish');if(h)$('#hd').value=h.text;if(w&&!w.text.startsWith('Write your wishes'))$('#ws').value=w.text;['flower','animal','colour'].forEach(k=>{const o=byRole('ab-'+k);markOpt(k,o?o.pick:null)})}
+$('#undo').onclick=()=>{if(hist.length<2)return;hist.pop();restoring=true;cv.loadFromJSON(hist[hist.length-1],()=>{applyBg(bgIdx);restoring=false;syncInputs();hideSel();cv.requestRenderAll();$('#undo').disabled=hist.length<2})};
+cv.on('object:added',save);cv.on('object:modified',save);cv.on('object:removed',save);
+cv.on('text:changed',()=>{syncInputs();save()});
+
+async function addSticker(id,o={}){const img=await loadImg(SRC(id));const ar=img.width/img.height;const target=o.w||(ar>2.2?190:ar>1.2?130:110);img.scale(ar>=1?target/img.width:(target/ar)/img.width*(ar<.8?.85:1));img.set({left:o.left??(450+rnd()*240-120),top:o.top??(300+rnd()*160-80),originX:'center',originY:'center',angle:o.angle??(rnd()*14-7)});if(o.role)img.role=o.role;cv.add(img);if(!o.quiet){cv.setActiveObject(img);cv.requestRenderAll()}return img}
+
+/* ---------- about Anju items on the card ---------- */
+async function makeTag(title,meaning,w){await Promise.all([ensureFont('Dancing Script'),ensureFont('Caveat')]);
+ const t=new fabric.Text(title,{fontFamily:'Dancing Script',fontWeight:'700',fontSize:22,fill:'#5b2a3a',originX:'center',left:w/2,top:18});
+ const m=new fabric.Textbox(meaning,{fontFamily:'Caveat',fontSize:18,fill:'#4a3a30',width:w-26,textAlign:'center',originX:'center',left:w/2,top:46,lineHeight:1});
+ const h=46+m.height+12;
+ const body=new fabric.Path(`M10 0 H${w-10} L${w} 10 V${h} H0 V10 Z`,{left:0,top:0,fill:'#f3e4c6',stroke:'#d6bf95',strokeWidth:1.5,shadow:new fabric.Shadow({color:'rgba(60,30,20,.22)',blur:6,offsetY:2})});
+ const hole=new fabric.Circle({radius:4.5,left:w/2,top:9,originX:'center',originY:'center',fill:'#fff',stroke:'#c9a24a',strokeWidth:2});
+ return new fabric.Group([body,hole,t,m],{left:0,top:0})}
+async function aboutItem(kind,i){
+ const prev=byRole('ab-'+kind),ph=byRole('ph-'+kind);const at=prev?{left:prev.left,top:prev.top,angle:prev.angle,scaleX:prev.scaleX}:{left:SPOT[kind].left,top:SPOT[kind].top,angle:kind==='colour'?3:-2,scaleX:1};
+ let parts=[];
+ if(kind==='flower'){const [n,m,id]=FLOWERS[i];const img=await loadImg(SRC(id));const s=128/img.height;img.set({scaleX:s,scaleY:s,left:85-img.width*s/2,top:0});const tag=await makeTag(`Anju is a ${n}`,m,170);tag.set({left:0,top:110,angle:-3});parts=[tag,img]}
+ if(kind==='animal'){const [n,m,k]=ANIMS[i];let pic;if(k.startsWith('img:')){pic=await loadImg(SRC(k.slice(4)));const s=110/pic.width;pic.set({scaleX:s,scaleY:s})}else{pic=await loadSvg(animalSvg(k));pic.scaleToWidth(118)}pic.set({left:26,top:0,angle:-4});const tag=await makeTag(`Anju is ${/^[AEIOU]/.test(n)?'an':'a'} ${n}`,m,170);tag.set({left:0,top:104,angle:2});parts=[tag,pic]}
+ if(kind==='colour'){const [n,hex,m]=COLS[i];await Promise.all([ensureFont('Dancing Script'),ensureFont('Caveat')]);const mt=new fabric.Textbox(m,{fontFamily:'Caveat',fontSize:18,fill:'#4a3a30',width:150,textAlign:'center',left:12,top:112,lineHeight:1});const h=122+mt.height;parts=[new fabric.Rect({width:174,height:h,fill:'#fffdf8',stroke:'#e7ddd0',strokeWidth:1,shadow:new fabric.Shadow({color:'rgba(60,30,20,.22)',blur:7,offsetY:3})}),new fabric.Rect({left:12,top:12,width:150,height:64,fill:hex,stroke:n==='White'?'#ddd3c4':'',strokeWidth:1}),new fabric.Text(`Anju is ${n}`,{fontFamily:'Dancing Script',fontWeight:'700',fontSize:22,fill:'#4a2a30',left:87,top:80,originX:'center'}),mt,new fabric.Rect({left:52,top:-10,width:70,height:22,fill:'rgba(244,184,193,.85)',angle:-4})]}
+ const g=new fabric.Group(parts,{originX:'center',originY:'center'});g.set({left:at.left,top:at.top,angle:at.angle,scaleX:at.scaleX,scaleY:at.scaleX});g.role='ab-'+kind;g.pick=i;
+ if(prev)cv.remove(prev);if(ph)cv.remove(ph);cv.add(g);cv.requestRenderAll();save();return g}
+
+function initCard(){cv.clear();cv.backgroundColor='#ffffff';hist=[];applyBg(bgIdx);placeholder('photo',250,210,'Tap to add a photo');placeholder('flower',150,170,"Anju's flower");placeholder('animal',150,170,"Anju's animal");placeholder('colour',170,150,"Anju's colour");makeRole('heading');makeRole('wish');makeRole('from');addSticker('pch02',{left:848,top:62,w:64,angle:8,quiet:true});addSticker('flb13',{left:555,top:46,w:34,angle:0,quiet:true});addSticker('pch00',{left:46,top:40,w:62,angle:-10,quiet:true});cv.requestRenderAll();['flower','animal','colour'].forEach(k=>markOpt(k,null))}
+
+/* ---------- tabs ---------- */
+let tab='about';
+function goTab(t){tab=t;$$('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));setDraw(t==='draw');if(t==='stickers'&&!$('#stk').children.length)showCat('Bouquets')}
+$$('.tab').forEach(b=>b.onclick=()=>goTab(b.dataset.t));
+$$('.next').forEach(b=>b.onclick=()=>{goTab(b.dataset.go);$('.panel').scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* ---------- about Anju UI ---------- */
+$('#o-flower').innerHTML=FLOWERS.map(([n,m,id],i)=>`<button class="opt" data-k="flower" data-i="${i}" aria-pressed="false"><span class="pic"><img src="${SRC(id)}" alt="" loading="lazy"></span><span><b>${n}</b><small>${m}</small></span></button>`).join('');
+$('#o-animal').innerHTML=ANIMS.map(([n,m,k],i)=>`<button class="opt" data-k="animal" data-i="${i}" aria-pressed="false"><span class="pic">${k.startsWith('img:')?`<img src="${SRC(k.slice(4))}" alt="">`:animalSvg(k)}</span><span><b>${n}</b><small>${m}</small></span></button>`).join('');
+$('#o-colour').innerHTML=COLS.map(([n,hex,m],i)=>`<button class="opt" data-k="colour" data-i="${i}" aria-pressed="false"><span class="pic"><span class="chipc" style="background:${hex}"></span></span><span><b>${n}</b><small>${m}</small></span></button>`).join('');
+function markOpt(k,i){$$(`.opt[data-k=${k}]`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));$('#a-'+k).textContent=i==null?'':'Added to the card. Tap another to change it.'}
+$('#p-about').onclick=async e=>{const b=e.target.closest('.opt');if(!b)return;const k=b.dataset.k,i=+b.dataset.i;markOpt(k,i);await aboutItem(k,i);const nx={flower:'#q-animal',animal:'#q-colour'}[k];if(nx&&!byRole('ab-'+(k==='flower'?'animal':'colour')))setTimeout(()=>$(nx).scrollIntoView({behavior:'smooth',block:'start'}),350)};
+
+/* ---------- paper ---------- */
+$('#bgs').innerHTML=BGS.map((b,i)=>`<button class="tile" data-i="${i}" aria-pressed="${i===0}"><img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg ${X} viewBox="0 0 900 600">${b.svg()}</svg>`)}"><span>${b.n}</span></button>`).join('');
+$('#bgs').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.i;$$('#bgs .tile').forEach(x=>x.setAttribute('aria-pressed',x===t));const old=BGS[bgIdx];['heading','wish','from'].forEach(r=>{const o=byRole(r);if(o&&(o.fill===old.ink||o.fill===old.ink2))o.set('fill',r==='wish'?BGS[i].ink2:BGS[i].ink)});applyBg(i,save)};
+
+/* ---------- photo ---------- */
+let frame='polaroid',lastPhoto=null,lastObj=null;
+$('#frames').innerHTML=FRAMES.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${k==='polaroid'}">${n}</button>`).join('');
+$('#frames').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;frame=b.dataset.k;$$('#frames .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));if(lastPhoto&&lastObj&&cv.getObjects().includes(lastObj)){const at={left:lastObj.left,top:lastObj.top,angle:lastObj.angle};cv.remove(lastObj);placePhoto(lastPhoto,at)}};
+$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);lastPhoto=c.toDataURL('image/jpeg',.9);const ph=byRole('ph-photo');const at=ph?{left:ph.left,top:ph.top}:null;if(ph)cv.remove(ph);placePhoto(lastPhoto,at)};im.src=rd.result};rd.readAsDataURL(f)};
+function placePhoto(url,at){fabric.Image.fromURL(url,img=>{const iw=img.width,ih=img.height;let obj;
+ if(frame==='polaroid'){const s=Math.min(230/iw,220/ih);img.set({scaleX:s,scaleY:s,left:12,top:12});const w=iw*s+24,h=ih*s+60;obj=new fabric.Group([new fabric.Rect({width:w,height:h,fill:'#ffffff',shadow:new fabric.Shadow({color:'rgba(60,20,40,.28)',blur:12,offsetY:4})}),img,new fabric.Rect({width:92,height:26,left:w/2-46,top:-12,fill:'rgba(244,184,193,.85)',angle:-3})])}
+ else if(frame==='circle'){const d=Math.min(iw,ih);img.clipPath=new fabric.Circle({radius:d/2,originX:'center',originY:'center'});const s=230/d;img.set({scaleX:s,scaleY:s,originX:'center',originY:'center',left:0,top:0});obj=new fabric.Group([img,new fabric.Circle({radius:115,originX:'center',originY:'center',left:0,top:0,fill:'',stroke:'#ffffff',strokeWidth:7})])}
+ else if(frame==='arch'){const w=Math.min(iw,ih/1.3),h=w*1.3;img.clipPath=new fabric.Path(`M ${-w/2} ${h/2} L ${-w/2} ${-h/2+w/2} A ${w/2} ${w/2} 0 0 1 ${w/2} ${-h/2+w/2} L ${w/2} ${h/2} Z`,{originX:'center',originY:'center',left:0,top:0});const s=200/w;img.set({scaleX:s,scaleY:s});obj=img}
+ else{const s=Math.min(260/iw,240/ih);img.clipPath=new fabric.Rect({width:iw,height:ih,rx:Math.min(iw,ih)*.08,ry:Math.min(iw,ih)*.08,originX:'center',originY:'center',left:0,top:0});img.set({scaleX:s,scaleY:s});obj=img}
+ obj.set({left:at?at.left:SPOT.photo.left,top:at?at.top:SPOT.photo.top,originX:'center',originY:'center',angle:at&&at.angle!==undefined?at.angle:(frame==='polaroid'?-3:0)});
+ cv.add(obj);lastObj=obj;cv.setActiveObject(obj);cv.requestRenderAll()})}
+cv.on('mouse:down',o=>{if(cv.isDrawingMode||pen.stamp||!o.target||!o.target.role)return;const r=o.target.role;if(r==='ph-photo')$('#file').click();else if(r.startsWith('ph-')){goTab('about');$('#q-'+r.slice(3)).scrollIntoView({behavior:'smooth',block:'start'})}});
+
+/* ---------- words ---------- */
+$('#hdp').innerHTML=HDP.map(t=>`<button class="chip">${t}</button>`).join('');
+$('#hdp').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$('#hd').value=b.textContent;setRoleText('heading',b.textContent)};
+$('#hd').oninput=e=>setRoleText('heading',e.target.value||' ');
+$('#ws').oninput=e=>setRoleText('wish',e.target.value||'Write your wishes for Anju here…');
+$('#nm').oninput=()=>setRoleText('from',fromText());
+let target='wish';
+const TGT=[['heading','Heading'],['wish','Wishes'],['from','Name']];
+function drawTgt(){$('#tgt').innerHTML=TGT.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${k===target}">${n}</button>`).join('')}drawTgt();
+$('#tgt').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;target=b.dataset.k;drawTgt();const o=byRole(target);if(o){cv.setActiveObject(o);cv.requestRenderAll();$('#fsz').value=o.fontSize}};
+const isText=o=>o&&/text/i.test(o.type);
+function curText(){const a=cv.getActiveObject();if(isText(a))return a;return byRole(target)}
+$('#fonts').innerHTML=FONTS.map(f=>`<button class="chip" style="font-family:'${f}',serif" data-f="${f}">${f==='Amatic SC'?'Amatic':f.split(' ')[0]}</button>`).join('');
+$('#fonts').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const o=curText();if(!o)return;const f=b.dataset.f;ensureFont(f).then(()=>{fabric.util.clearFabricFontCache(f);o.set('fontFamily',f);o.initDimensions&&o.initDimensions();o.setCoords();cv.requestRenderAll();save()})};
+$('#tcol').innerHTML=TCOL.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join('');
+$('#tcol').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=curText();if(!o)return;o.set('fill',b.dataset.c);cv.requestRenderAll();save()};
+$('#fsz').oninput=e=>{const o=curText();if(!o)return;o.set('fontSize',+e.target.value);o.initDimensions&&o.initDimensions();o.setCoords();cv.requestRenderAll();save()};
+$('#addtxt').onclick=()=>{const t=new fabric.Textbox('Tap twice to type',{left:450,top:300,originX:'center',width:260,textAlign:'center',fontFamily:'Dancing Script',fontSize:28,fill:BGS[bgIdx].ink});cv.add(t);cv.setActiveObject(t);cv.requestRenderAll()};
+
+/* ---------- stickers ---------- */
+const CATS=[...Object.keys(MAN),'Words'];
+$('#cats').innerHTML=CATS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c==='Bouquets'}">${CATN[c]}</button>`).join('');
+function showCat(c){$$('#cats .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c));
+ if(c==='Words'){$('#stk').innerHTML=WSTK.map(([t,f,col],i)=>`<button class="wtx" data-w="${i}" style="font-family:'${f}',serif;color:${col}">${t}</button>`).join('');return}
+ $('#stk').innerHTML=MAN[c].map(([id])=>`<button data-id="${id}" aria-label="Sticker"><img src="${SRC(id)}" alt="" loading="lazy"></button>`).join('')}
+$('#cats').onclick=e=>{const b=e.target.closest('.chip');if(b)showCat(b.dataset.c)};
+$('#stk').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.id){addSticker(b.dataset.id);return}const [t,f,c,s]=WSTK[+b.dataset.w];ensureFont(f).then(()=>{const o=new fabric.Text(t,{fontFamily:f,fontSize:s,fill:c,left:450+rnd()*100-50,top:300+rnd()*100-50,originX:'center',originY:'center',angle:rnd()*10-5});cv.add(o);cv.setActiveObject(o);cv.requestRenderAll()})};
+
+/* ---------- drawing ---------- */
+let pen={id:'glow',stamp:false},pcol='#ff6fa5',psz=6;
+$('#pens').innerHTML=PENS.map(([k,n])=>`<button class="pen" data-k="${k}" aria-pressed="${k==='glow'}"><svg viewBox="0 0 72 34">${penIcon[k]}</svg>${n}</button>`).join('');
+$('#pcol').innerHTML=PCOL.map(c=>`<button style="background:${c}" data-c="${c}" aria-pressed="${c===pcol}" aria-label="Colour ${c}"></button>`).join('');
+$('#pens').onclick=e=>{const b=e.target.closest('.pen');if(!b)return;$$('.pen').forEach(x=>x.setAttribute('aria-pressed',x===b));pen.id=b.dataset.k;setDraw(true)};
+$('#pcol').onclick=e=>{const b=e.target.closest('button');if(!b)return;pcol=b.dataset.c;$$('#pcol button').forEach(x=>x.setAttribute('aria-pressed',x===b));setDraw(true)};
+$('#psz').oninput=e=>{psz=+e.target.value;setDraw(true)};
+$('#dmove').onclick=()=>{if(cv.isDrawingMode||pen.stamp)setDraw(false);else setDraw(true)};
+function setDraw(on){cv.isDrawingMode=false;pen.stamp=false;cv.skipTargetFind=false;cv.selection=true;
+ $('#dstat').textContent=on?'Drawing is on. Draw on the card with your finger.':'Drawing is paused. You can move things on the card.';$('#dmove').textContent=on?'Move things instead':'Back to drawing';
+ if(!on)return;cv.discardActiveObject();hideSel();const id=pen.id;
+ if(['flower','heart','sparkle','vine'].includes(id)){pen.stamp=true;cv.skipTargetFind=true;cv.selection=false;cv.requestRenderAll();return}
+ let br;
+ if(id==='glitter'){br=new fabric.SprayBrush(cv);br.width=psz*5;br.density=28;br.dotWidth=1.6;br.randomOpacity=true;br.color=pcol}
+ else if(id==='dots'){br=new fabric.CircleBrush(cv);br.width=psz*1.6;br.color=pcol}
+ else{br=new fabric.PencilBrush(cv);br.decimate=2;br.strokeLineCap='round';br.strokeLineJoin='round';
+  if(id==='ink'){br.width=Math.max(1.5,psz*.5);br.color=pcol}
+  if(id==='marker'){br.width=psz*3;br.color=pcol+'70';br.strokeLineCap='square'}
+  if(id==='glow'){br.width=psz;br.color=pcol;br.shadow=new fabric.Shadow({color:pcol,blur:psz*2.6,offsetX:0,offsetY:0})}}
+ cv.freeDrawingBrush=br;cv.isDrawingMode=true;cv.requestRenderAll()}
+cv.on('path:created',e=>{if(pen.id!=='glow'||!e.path)return;const p=e.path;p.clone(c=>{c.set({stroke:'#ffffff',strokeWidth:Math.max(1,p.strokeWidth*.35),shadow:null});restoring=true;cv.remove(p);restoring=false;cv.add(new fabric.Group([p,c]));cv.requestRenderAll()})});
+const HEART='M0 -4C-6 -12 -16 -4 -8 6L0 13L8 6C16 -4 6 -12 0 -4Z';
+const SPARK='M0 -12Q2 -2 12 0Q2 2 0 12Q-2 2 -12 0Q-2 -2 0 -12Z';
+let stamped=[],last=null,flip=false;
+const R=(a,b)=>a+Math.random()*(b-a);
+function stampAt(p){const k=psz/7;let objs=[];
+ if(pen.id==='heart')objs=[new fabric.Path(HEART,{left:p.x,top:p.y,originX:'center',originY:'center',fill:pcol,scaleX:k*R(.8,1.3),scaleY:k*R(.8,1.3),angle:R(-25,25)})];
+ if(pen.id==='sparkle'){const s=k*R(.6,1.4);objs=[new fabric.Path(SPARK,{left:p.x,top:p.y,originX:'center',originY:'center',fill:pcol,scaleX:s,scaleY:s,angle:R(-15,15)})]}
+ if(pen.id==='flower'){const r=5*k*R(.8,1.25),parts=[];for(let i=0;i<5;i++){const t=i/5*6.283;parts.push(new fabric.Circle({radius:r,left:Math.cos(t)*r*1.1,top:Math.sin(t)*r*1.1,originX:'center',originY:'center',fill:pcol}))}parts.push(new fabric.Circle({radius:r*.7,left:0,top:0,originX:'center',originY:'center',fill:pcol==='#e9b949'?'#ffffff':'#f6d36b'}));objs=[new fabric.Group(parts,{left:p.x,top:p.y,originX:'center',originY:'center',angle:R(0,72)})]}
+ if(pen.id==='vine'){const ang=last?Math.atan2(p.y-last.y,p.x-last.x)*180/Math.PI:0;flip=!flip;if(last)objs.push(new fabric.Line([last.x,last.y,p.x,p.y],{stroke:'#7d9a6e',strokeWidth:Math.max(1.2,1.6*k)}));objs.push(new fabric.Ellipse({rx:4*k,ry:9*k,left:p.x,top:p.y,originX:'center',originY:'bottom',fill:flip?'#9fb58f':'#86a07a',angle:ang+(flip?50:130)}))}
+ objs.forEach(o=>{o.selectable=false;cv.add(o);stamped.push(o)});last=p;cv.requestRenderAll()}
+cv.on('mouse:down',o=>{if(!pen.stamp)return;stamping=true;stamped=[];last=null;stampAt(cv.getPointer(o.e))});
+cv.on('mouse:move',o=>{if(!stamping)return;const p=cv.getPointer(o.e);const gap=pen.id==='vine'?10*psz/7+8:13*psz/7+12;if(!last||Math.hypot(p.x-last.x,p.y-last.y)>gap)stampAt(p)});
+cv.on('mouse:up',()=>{if(!stamping)return;restoring=true;stamped.forEach(o=>cv.remove(o));restoring=false;stamping=false;const g=stamped.length>1?new fabric.Group(stamped):stamped[0];if(g){g.selectable=true;cv.add(g)}stamped=[];last=null;cv.requestRenderAll()});
+
+/* ---------- selected item bar ---------- */
+const sel=$('#sel');
+function hideSel(){sel.classList.remove('on')}
+function showSel(){const a=cv.getActiveObject();if(!a||cv.isDrawingMode||pen.stamp)return hideSel();sel.classList.add('on');if(a.role&&TGT.some(t=>t[0]===a.role)){target=a.role;drawTgt()}if(isText(a))$('#fsz').value=a.fontSize}
+cv.on('selection:created',showSel);cv.on('selection:updated',showSel);cv.on('selection:cleared',hideSel);
+sel.onclick=e=>{const b=e.target.closest('button');const a=cv.getActiveObject();if(!b||!a)return;const k=b.dataset.a;
+ if(k==='del'){cv.getActiveObjects().forEach(o=>cv.remove(o));cv.discardActiveObject();hideSel();syncInputs()}
+ if(k==='copy')a.clone(c=>{c.set({left:a.left+24,top:a.top+24});if(c.type==='activeSelection'){c.canvas=cv;c.forEachObject(o=>cv.add(o));c.setCoords()}else cv.add(c);cv.setActiveObject(c)});
+ if(k==='front')a.bringToFront();
+ if(k==='back')a.sendToBack();
+ if(k==='bigger'||k==='smaller'){const f=k==='bigger'?1.15:1/1.15;a.set({scaleX:a.scaleX*f,scaleY:a.scaleY*f});a.setCoords()}
+ cv.requestRenderAll();save()};
+document.addEventListener('keydown',e=>{if(!/^(Delete|Backspace)$/.test(e.key))return;const a=cv.getActiveObject();if(!a||a.isEditing||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;cv.getActiveObjects().forEach(o=>cv.remove(o));cv.discardActiveObject();hideSel();syncInputs();cv.requestRenderAll();e.preventDefault()});
+
+/* ---------- start over ---------- */
+let armed=0;
+$('#reset').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('#reset').textContent='Tap again to clear';setTimeout(()=>{$('#reset').textContent='Start over'},4000);return}armed=0;$('#reset').textContent='Start over';$('#hd').value='Happy 60th, Anju';$('#ws').value='';lastPhoto=null;lastObj=null;hideSel();initCard()};
+
+/* ---------- signature ---------- */
+const sc=$('#sig'),sx=sc.getContext('2d');let sCol='#2b1d26',sDown=false,sPts=null,bb;
+$('#scol').innerHTML=['#2b1d26','#1f3f8a','#7b2335','#b8862b'].map(c=>`<button style="background:${c}" data-c="${c}" aria-pressed="${c===sCol}" aria-label="Ink ${c}"></button>`).join('');
+$('#scol').onclick=e=>{const b=e.target.closest('button');if(!b)return;sCol=b.dataset.c;$$('#scol button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+const sclr=()=>{sx.clearRect(0,0,900,300);bb={x0:900,y0:300,x1:0,y1:0}};sclr();
+const spt=e=>{const r=sc.getBoundingClientRect();return {x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*300/r.height}};
+sc.onpointerdown=e=>{sDown=true;sc.setPointerCapture(e.pointerId);sPts=spt(e);sx.lineCap=sx.lineJoin='round';sx.lineWidth=7;sx.strokeStyle=sCol;sx.beginPath();sx.arc(sPts.x,sPts.y,3.5,0,7);sx.fillStyle=sCol;sx.fill();grow(sPts)};
+sc.onpointermove=e=>{if(!sDown)return;const p=spt(e);sx.beginPath();sx.moveTo(sPts.x,sPts.y);sx.lineTo(p.x,p.y);sx.stroke();sPts=p;grow(p)};
+sc.onpointerup=sc.onpointercancel=()=>{sDown=false};
+function grow(p){bb.x0=Math.min(bb.x0,p.x);bb.y0=Math.min(bb.y0,p.y);bb.x1=Math.max(bb.x1,p.x);bb.y1=Math.max(bb.y1,p.y)}
+$('#opensig').onclick=()=>{setDraw(false);$('#sigm').classList.add('on')};
+$('#sigx').onclick=()=>$('#sigm').classList.remove('on');
+$('#sigclr').onclick=sclr;
+$('#sigok').onclick=()=>{if(bb.x1<=bb.x0){$('#sigm').classList.remove('on');return}const pad=10,x=Math.max(0,bb.x0-pad),y=Math.max(0,bb.y0-pad),w=Math.min(900,bb.x1+pad)-x,h=Math.min(300,bb.y1+pad)-y;const c=document.createElement('canvas');c.width=w*2;c.height=h*2;c.getContext('2d').drawImage(sc,x,y,w,h,0,0,w*2,h*2);fabric.Image.fromURL(c.toDataURL('image/png'),img=>{const old=byRole('sig');if(old)cv.remove(old);const s=Math.min(190/img.width,70/img.height);img.set({scaleX:s,scaleY:s,left:870,top:516,originX:'right',originY:'top'});img.role='sig';cv.add(img);cv.setActiveObject(img);cv.requestRenderAll()});$('#sigm').classList.remove('on');sclr()};
+
+/* ---------- finish ---------- */
+let blob=null,dl=null;
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){dl=null}})();
+function finish(){setDraw(false);cv.discardActiveObject();hideSel();const phs=cv.getObjects().filter(o=>o.role&&o.role.startsWith('ph-'));phs.forEach(o=>o.visible=false);cv.renderAll();let el;
+ try{el=cv.toCanvasElement(1800/cv.getWidth())}catch(e){phs.forEach(o=>o.visible=true);cv.renderAll();$('#outmsg').textContent='Sorry, this browser could not make the picture. Please try in Chrome or Safari.';$('#outm').classList.add('on');return}
+ phs.forEach(o=>o.visible=true);cv.renderAll();
+ el.toBlob(b=>{blob=b;if(!b)return;$('#outimg').src=URL.createObjectURL(b);const n=$('#nm').value.trim();$('#wa').href='https://wa.me/919381000441?text='+encodeURIComponent(`Hi Amisha! Here is my card for Anju's 60th${n?' - '+n:''}`);
+  $('#outmsg').textContent='Tap Save, then send it to Amisha on WhatsApp.';$('#sharebtn').style.display=canShareFile()?'':'none'
+  $('#outm').classList.add('on')},'image/jpeg',.95)}
+$('#finish1').onclick=finish;$('#finish2').onclick=finish;
+$('#outx').onclick=()=>$('#outm').classList.remove('on');
+const fname=()=>`Anju 60th card from ${($('#nm').value.trim()||'a friend').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,40)}.jpg`;
+const canShareFile=()=>{try{return !!(blob&&navigator.canShare&&navigator.canShare({files:[new File([blob],'card.jpg',{type:'image/jpeg'})]}))}catch(e){return false}};
+$('#sharebtn').onclick=async()=>{if(!blob)return;try{await navigator.share({files:[new File([blob],fname(),{type:'image/jpeg'})],title:"Card for Anju's 60th"})}catch(e){}};
+$('#savebtn').onclick=async()=>{if(!blob)return;if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname();document.body.appendChild(a);a.click();a.remove();$('#outmsg').textContent='Saved to your downloads. Now open WhatsApp and send it to Amisha as a Document. If nothing saved, press and hold the card above and choose Save image.';return}const n=($('#nm').value.trim()||'a friend').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,40);try{await dl.save({filename:`Anju 60th card from ${n}.jpg`,data:blob});$('#outmsg').textContent='Saved. Now open WhatsApp and send it to Amisha as a Document.'}catch(e){const c=e&&e.code;$('#outmsg').textContent=c==='declined'?'Not saved. Tap Save again when you are ready.':c==='host_unavailable'?'This app cannot save files. Press and hold the card above and choose Save image, or open the link in your browser.':'Could not save here. Press and hold the card above and choose Save image.'}};
+
+/* ---------- start ---------- */
+fit();
+Promise.race([Promise.all(FONTS.map(ensureFont)),new Promise(r=>setTimeout(r,2500))]).then(()=>{FONTS.forEach(f=>fabric.util.clearFabricFontCache(f));initCard();setDraw(false)});
+}
+</script>
+</body>
+</html>
