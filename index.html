@@ -263,10 +263,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
     <h2 id="outt">Your card is ready</h2>
     <img id="outimg" alt="Your finished card">
     <p class="msg" id="outmsg"></p>
+    <button class="btn big" id="wa" style="background:#25d366;color:#08311a;border-color:#25d366">Send my card to Amisha on WhatsApp</button>
+    <p class="msg" id="wahelp">WhatsApp will open. Choose <b>Amisha</b> and tap send. The card picture goes with it.</p>
     <button class="btn main big" id="savebtn">Save to my phone</button>
-    <button class="btn big" id="sharebtn" style="display:none">Share the picture</button>
-    <a class="btn big" id="wa" href="https://wa.me/919381000441" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:#25d366;color:#08311a;border-color:#25d366">Open WhatsApp to Amisha</a>
-    <p class="msg">In WhatsApp tap the paperclip, choose <b>Document</b> and pick the saved card. That keeps it print-sharp.</p>
     <button class="btn" id="outx">Back to my card</button>
   </div>
 </div>
@@ -516,14 +515,17 @@ let blob=null,dl=null;
 function finish(){setDraw(false);cv.discardActiveObject();hideSel();const phs=cv.getObjects().filter(o=>o.role&&o.role.startsWith('ph-'));phs.forEach(o=>o.visible=false);cv.renderAll();let el;
  try{el=cv.toCanvasElement(1800/cv.getWidth())}catch(e){phs.forEach(o=>o.visible=true);cv.renderAll();$('#outmsg').textContent='Sorry, this browser could not make the picture. Please try in Chrome or Safari.';$('#outm').classList.add('on');return}
  phs.forEach(o=>o.visible=true);cv.renderAll();
- el.toBlob(b=>{blob=b;if(!b)return;$('#outimg').src=URL.createObjectURL(b);const n=$('#nm').value.trim();$('#wa').href='https://wa.me/919381000441?text='+encodeURIComponent(`Hi Amisha! Here is my card for Anju's 60th${n?' - '+n:''}`);
-  $('#outmsg').textContent='Tap Save, then send it to Amisha on WhatsApp.';$('#sharebtn').style.display=canShareFile()?'':'none'
+ el.toBlob(b=>{blob=b;if(!b)return;$('#outimg').src=URL.createObjectURL(b);const n=$('#nm').value.trim();
+  $('#outmsg').textContent='';$('#wahelp').innerHTML=canShareFile()?'Your phone will ask where to send it. Choose <b>WhatsApp</b>, then <b>Amisha</b>, and tap send.':'The card will save to your phone and WhatsApp will open. In Amisha\'s chat, tap the paperclip and attach the saved card.'
   $('#outm').classList.add('on')},'image/jpeg',.95)}
 $('#finish1').onclick=finish;$('#finish2').onclick=finish;
 $('#outx').onclick=()=>$('#outm').classList.remove('on');
 const fname=()=>`Anju 60th card from ${($('#nm').value.trim()||'a friend').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,40)}.jpg`;
 const canShareFile=()=>{try{return !!(blob&&navigator.canShare&&navigator.canShare({files:[new File([blob],'card.jpg',{type:'image/jpeg'})]}))}catch(e){return false}};
-$('#sharebtn').onclick=async()=>{if(!blob)return;try{await navigator.share({files:[new File([blob],fname(),{type:'image/jpeg'})],title:"Card for Anju's 60th"})}catch(e){}};
+const saveFile=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname();document.body.appendChild(a);a.click();a.remove()};
+$('#wa').onclick=async()=>{if(!blob)return;
+ if(canShareFile()){try{await navigator.share({files:[new File([blob],fname(),{type:'image/jpeg'})]});$('#outmsg').textContent='Sent! Thank you for making a card for Anju.'}catch(e){if(e&&e.name!=='AbortError')$('#outmsg').textContent='That did not work. Tap Save to my phone, then attach the card in Amisha\'s WhatsApp chat.'}return}
+ saveFile();const n=$('#nm').value.trim();setTimeout(()=>{location.href='https://wa.me/919381000441?text='+encodeURIComponent(`Hi Amisha! My card for Anju's 60th is saved on my phone, attaching it now${n?' - '+n:''}`)},900);$('#outmsg').textContent='Card saved. In WhatsApp, tap the paperclip and attach the saved card.'};
 $('#savebtn').onclick=async()=>{if(!blob)return;if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname();document.body.appendChild(a);a.click();a.remove();$('#outmsg').textContent='Saved to your downloads. Now open WhatsApp and send it to Amisha as a Document. If nothing saved, press and hold the card above and choose Save image.';return}const n=($('#nm').value.trim()||'a friend').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,40);try{await dl.save({filename:`Anju 60th card from ${n}.jpg`,data:blob});$('#outmsg').textContent='Saved. Now open WhatsApp and send it to Amisha as a Document.'}catch(e){const c=e&&e.code;$('#outmsg').textContent=c==='declined'?'Not saved. Tap Save again when you are ready.':c==='host_unavailable'?'This app cannot save files. Press and hold the card above and choose Save image, or open the link in your browser.':'Could not save here. Press and hold the card above and choose Save image.'}};
 
 /* ---------- start ---------- */
