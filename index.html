@@ -403,7 +403,7 @@ $('#o-flower').innerHTML=FLOWERS.map(([n,m,id],i)=>`<button class="opt" data-k="
 $('#o-animal').innerHTML=ANIMS.map(([n,m,k],i)=>`<button class="opt" data-k="animal" data-i="${i}" aria-pressed="false"><span class="pic">${k.startsWith('img:')?`<img src="${SRC(k.slice(4))}" alt="">`:animalSvg(k)}</span><span><b>${n}</b><small>${m}</small></span></button>`).join('');
 $('#o-colour').innerHTML=COLS.map(([n,hex,m],i)=>`<button class="opt" data-k="colour" data-i="${i}" aria-pressed="false"><span class="pic"><span class="chipc" style="background:${hex}"></span></span><span><b>${n}</b><small>${m}</small></span></button>`).join('');
 function markOpt(k,i){$$(`.opt[data-k=${k}]`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));$('#a-'+k).textContent=i==null?'':'Added to the card. Tap another to change it.'}
-$('#p-about').onclick=async e=>{const b=e.target.closest('.opt');if(!b)return;const k=b.dataset.k,i=+b.dataset.i;markOpt(k,i);await aboutItem(k,i);const nx={flower:'#q-animal',animal:'#q-colour'}[k];if(nx&&!byRole('ab-'+(k==='flower'?'animal':'colour')))setTimeout(()=>$(nx).scrollIntoView({behavior:'smooth',block:'start'}),350)};
+$('#p-about').onclick=async e=>{const b=e.target.closest('.opt');if(!b)return;const k=b.dataset.k,i=+b.dataset.i;markOpt(k,i);await aboutItem(k,i);};
 
 /* ---------- paper ---------- */
 $('#bgs').innerHTML=BGS.map((b,i)=>`<button class="tile" data-i="${i}" aria-pressed="${i===0}"><img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg ${X} viewBox="0 0 900 600">${b.svg()}</svg>`)}"><span>${b.n}</span></button>`).join('');
