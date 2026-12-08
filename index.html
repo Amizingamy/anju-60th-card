@@ -377,7 +377,7 @@ async function addSticker(id,o={}){const img=await loadImg(SRC(id));const ar=img
 async function makeTag(title,meaning,w){await Promise.all([ensureFont('Dancing Script'),ensureFont('Caveat')]);
  const t=new fabric.Text(title,{fontFamily:'Dancing Script',fontWeight:'700',fontSize:22,fill:'#5b2a3a',originX:'center',left:w/2,top:18});
  const m=new fabric.Textbox(meaning,{fontFamily:'Caveat',fontSize:18,fill:'#4a3a30',width:w-26,textAlign:'center',originX:'center',left:w/2,top:46,lineHeight:1});
- const h=46+m.height+12;
+ if(t.width>w-20){t.set({scaleX:(w-20)/t.width,scaleY:(w-20)/t.width})}const h=46+m.height+12;
  const body=new fabric.Path(`M10 0 H${w-10} L${w} 10 V${h} H0 V10 Z`,{left:0,top:0,fill:'#f3e4c6',stroke:'#d6bf95',strokeWidth:1.5,shadow:new fabric.Shadow({color:'rgba(60,30,20,.22)',blur:6,offsetY:2})});
  const hole=new fabric.Circle({radius:4.5,left:w/2,top:9,originX:'center',originY:'center',fill:'#fff',stroke:'#c9a24a',strokeWidth:2});
  return new fabric.Group([body,hole,t,m],{left:0,top:0})}
