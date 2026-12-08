@@ -258,6 +258,18 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
     </div>
   </div>
 </div>
+<div class="modal" id="edm" role="dialog" aria-modal="true" aria-labelledby="edt">
+  <div class="box">
+    <h2 id="edt">Cards to fix</h2>
+    <p class="msg" id="edmsg">Tap a card to open it. Move things around, then press Save to download the fixed card.</p>
+    <div id="edlist" style="display:grid;gap:8px;max-height:60vh;overflow:auto"></div>
+    <button class="btn" id="edx">Close</button>
+  </div>
+</div>
+<div id="edbar" style="display:none;position:fixed;left:10px;bottom:10px;z-index:50;gap:8px">
+  <button class="btn main" id="edlistbtn">All cards</button>
+  <a class="btn" id="edref" target="_blank" rel="noopener">See original</a>
+</div>
 <div class="modal" id="admm" role="dialog" aria-modal="true" aria-labelledby="admt">
   <div class="box">
     <h2 id="admt">Saved cards</h2>
@@ -538,7 +550,8 @@ $('#savebtn').onclick=async()=>{if(!blob)return;if(!dl){const a=document.createE
 
 /* ---------- saved copies and admin ---------- */
 const SAVE_URL='https://script.google.com/macros/s/AKfycby7Vf6419j1huGm90kCHo-oR95K6400Orfa8eErbMg6Lj_1TYhnD7edlavRccldA_D6Og/exec';
-const isAdmin=()=>location.hash==='#admin';
+const isEdit=()=>location.hash==='#edit';
+const isAdmin=()=>location.hash==='#admin'||isEdit();
 function stateJSON(){const j=cv.toJSON(['role','selectable','hoverCursor','pick']);delete j.backgroundImage;return j}
 function sendCopy(b){if(isAdmin()||!/^https:\/\/script\.google\.com\//.test(SAVE_URL))return;const fr=new FileReader();fr.onload=()=>{const body=JSON.stringify({name:$('#nm').value.trim()||'Someone',bg:bgIdx,hd:$('#hd').value,ws:$('#ws').value,nm:$('#nm').value,card:stateJSON(),jpg:String(fr.result).split(',')[1]});fetch(SAVE_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{})};fr.readAsDataURL(b)}
 function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
@@ -555,11 +568,24 @@ async function loadSaved(id,k){$('#admmsg').textContent='Opening card…';
   $('#hd').value=c.hd||'';$('#ws').value=c.ws||'';$('#nm').value=c.nm||'';restoring=true;
   cv.loadFromJSON(c.card,()=>{applyBg(c.bg||0);restoring=false;hist=[];syncInputs();hideSel();cv.requestRenderAll();save();$$('#bgs .tile').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===(c.bg||0)));$('#admm').classList.remove('on')})}
  catch(e){$('#admmsg').textContent='Could not open that card.'}}
-addEventListener('hashchange',()=>{if(isAdmin())openAdmin()});
+let edIdx=null;
+async function openEdit(){$('#edm').classList.add('on');$('#edbar').style.display='flex';if(edIdx)return;
+ try{edIdx=await (await fetch('cards/index.json?v='+Date.now())).json();
+  edIdx.forEach(c=>{const b=document.createElement('button');b.className='btn';b.style.textAlign='left';b.textContent=c.name+(c.fixed?'  (already fixed)':'');b.onclick=()=>loadCard(c);$('#edlist').appendChild(b)})}
+ catch(e){$('#edmsg').textContent='Could not load the list. Check the internet and refresh.'}}
+async function loadCard(c){$('#edmsg').textContent='Opening '+c.name+'…';
+ try{const d=await (await fetch('cards/'+c.file+'.json?v='+Date.now())).json();
+  const from=(d.card.objects.find(o=>o.role==='from')||{}).text||'';const head=(d.card.objects.find(o=>o.role==='heading')||{}).text||'';const wish=(d.card.objects.find(o=>o.role==='wish')||{}).text||'';
+  $('#hd').value=head;$('#ws').value=wish;$('#nm').value=from.replace(/^With love,?\n?/,'');restoring=true;
+  cv.loadFromJSON(d.card,()=>{applyBg(d.bg||0);restoring=false;hist=[];syncInputs();hideSel();cv.requestRenderAll();save();$$('#bgs .tile').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===(d.bg||0)));$('#edm').classList.remove('on');$('#edmsg').textContent='Tap a card to open it.'});
+  const r=$('#edref');if(c.ref){r.href='cards/ref/'+c.file+'.jpg';r.style.display=''}else r.style.display='none'}
+ catch(e){$('#edmsg').textContent='Could not open that card.'}}
+$('#edx').onclick=()=>$('#edm').classList.remove('on');$('#edlistbtn').onclick=()=>$('#edm').classList.add('on');
+addEventListener('hashchange',()=>{if(isEdit())openEdit();else if(isAdmin())openAdmin()});
 
 /* ---------- start ---------- */
 fit();
-Promise.race([Promise.all(FONTS.map(ensureFont)),new Promise(r=>setTimeout(r,2500))]).then(()=>{FONTS.forEach(f=>fabric.util.clearFabricFontCache(f));initCard();setDraw(false);if(isAdmin())openAdmin()});
+Promise.race([Promise.all(FONTS.map(ensureFont)),new Promise(r=>setTimeout(r,2500))]).then(()=>{FONTS.forEach(f=>fabric.util.clearFabricFontCache(f));initCard();setDraw(false);if(isEdit())openEdit();else if(isAdmin())openAdmin()});
 }
 </script>
 </body>
