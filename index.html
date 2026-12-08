@@ -263,12 +263,15 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
     <h2 id="edt">Cards to fix</h2>
     <p class="msg" id="edmsg">Tap a card to open it. Move things around, then press Save to download the fixed card.</p>
     <div id="edlist" style="display:grid;gap:8px;max-height:60vh;overflow:auto"></div>
+    <button class="btn" id="edall">Download backup of all my fixes</button>
     <button class="btn" id="edx">Close</button>
   </div>
 </div>
 <div id="edbar" style="display:none;position:fixed;left:10px;bottom:10px;z-index:50;gap:8px">
   <button class="btn main" id="edlistbtn">All cards</button>
+  <button class="btn main" id="edsave">Save fix</button>
   <a class="btn" id="edref" target="_blank" rel="noopener">See original</a>
+  <button class="btn" id="edreset">Undo my fix</button>
 </div>
 <div class="modal" id="admm" role="dialog" aria-modal="true" aria-labelledby="admt">
   <div class="box">
@@ -568,18 +571,27 @@ async function loadSaved(id,k){$('#admmsg').textContent='Opening card…';
   $('#hd').value=c.hd||'';$('#ws').value=c.ws||'';$('#nm').value=c.nm||'';restoring=true;
   cv.loadFromJSON(c.card,()=>{applyBg(c.bg||0);restoring=false;hist=[];syncInputs();hideSel();cv.requestRenderAll();save();$$('#bgs .tile').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===(c.bg||0)));$('#admm').classList.remove('on')})}
  catch(e){$('#admmsg').textContent='Could not open that card.'}}
-let edIdx=null;
+let edIdx=null,edCur=null;
+const edGet=()=>{try{return JSON.parse(lsGet('anjuFixes')||'{}')}catch(e){return {}}};
+function edLabel(){$$('#edlist button').forEach((b,i)=>{const c=edIdx[i];const f=edGet()[c.file];b.textContent=c.name+(f?'  (fixed ✓)':c.fixed?'  (fixed earlier)':'');b.style.background=f?'#e3f1df':''})}
 async function openEdit(){$('#edm').classList.add('on');$('#edbar').style.display='flex';if(edIdx)return;
  try{edIdx=await (await fetch('cards/index.json?v='+Date.now())).json();
-  edIdx.forEach(c=>{const b=document.createElement('button');b.className='btn';b.style.textAlign='left';b.textContent=c.name+(c.fixed?'  (already fixed)':'');b.onclick=()=>loadCard(c);$('#edlist').appendChild(b)})}
+  edIdx.forEach(c=>{const b=document.createElement('button');b.className='btn';b.style.textAlign='left';b.onclick=()=>loadCard(c);$('#edlist').appendChild(b)});edLabel()}
  catch(e){$('#edmsg').textContent='Could not load the list. Check the internet and refresh.'}}
-async function loadCard(c){$('#edmsg').textContent='Opening '+c.name+'…';
- try{const d=await (await fetch('cards/'+c.file+'.json?v='+Date.now())).json();
+async function loadCard(c,orig){$('#edmsg').textContent='Opening '+c.name+'…';edCur=c;
+ try{const mine=!orig&&edGet()[c.file];const d=mine||await (await fetch('cards/'+c.file+'.json?v='+Date.now())).json();
   const from=(d.card.objects.find(o=>o.role==='from')||{}).text||'';const head=(d.card.objects.find(o=>o.role==='heading')||{}).text||'';const wish=(d.card.objects.find(o=>o.role==='wish')||{}).text||'';
   $('#hd').value=head;$('#ws').value=wish;$('#nm').value=from.replace(/^With love,?\n?/,'');restoring=true;
   cv.loadFromJSON(d.card,()=>{applyBg(d.bg||0);restoring=false;hist=[];syncInputs();hideSel();cv.requestRenderAll();save();$$('#bgs .tile').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===(d.bg||0)));$('#edm').classList.remove('on');$('#edmsg').textContent='Tap a card to open it.'});
   const r=$('#edref');if(c.ref){r.href='cards/ref/'+c.file+'.jpg';r.style.display=''}else r.style.display='none'}
  catch(e){$('#edmsg').textContent='Could not open that card.'}}
+$('#edsave').onclick=()=>{if(!edCur){$('#edm').classList.add('on');return}
+ hideSel&&hideSel();cv.discardActiveObject();const all=edGet();all[edCur.file]={bg:bgIdx,card:stateJSON(),t:Date.now()};
+ try{localStorage.setItem('anjuFixes',JSON.stringify(all))}catch(e){alert('Could not save on this phone (storage is full). Press "Download backup of all my fixes" in the card list, then try again.');return}
+ edLabel();const b=$('#edsave');b.textContent='Saved ✓';setTimeout(()=>b.textContent='Save fix',1800);
+ if(/^https:\/\/script\.google\.com\//.test(SAVE_URL))cv.toCanvasElement(1800/cv.getWidth()).toBlob(bl=>{const fr=new FileReader();fr.onload=()=>fetch(SAVE_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:'FIXED '+edCur.name,bg:bgIdx,hd:$('#hd').value,ws:$('#ws').value,nm:$('#nm').value,card:stateJSON(),jpg:String(fr.result).split(',')[1]})}).catch(()=>{});fr.readAsDataURL(bl)},'image/jpeg',.92)};
+$('#edreset').onclick=()=>{if(!edCur)return;if(!confirm('Remove your fix for '+edCur.name+' and go back to the original?'))return;const all=edGet();delete all[edCur.file];lsSet('anjuFixes',JSON.stringify(all));edLabel();loadCard(edCur,true)};
+$('#edall').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(edGet())],{type:'application/json'}));a.download='Anju cards fixes.json';document.body.appendChild(a);a.click();a.remove()};
 $('#edx').onclick=()=>$('#edm').classList.remove('on');$('#edlistbtn').onclick=()=>$('#edm').classList.add('on');
 addEventListener('hashchange',()=>{if(isEdit())openEdit();else if(isAdmin())openAdmin()});
 
